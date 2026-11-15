@@ -38,6 +38,13 @@ namespace LastLogin
             Paused = true;
         }
 
+        /// The running speed (the developer's fast forward): now, or when the pause ends.
+        public static void SetScale(float s)
+        {
+            if (Paused) scale = s;
+            else Time.timeScale = s;
+        }
+
         public static void Resume()
         {
             if (!Paused) return;
@@ -51,6 +58,7 @@ namespace LastLogin
         static void Init()
         {
             Paused = false; ByMenu = false; allowed = null;
+            Time.timeScale = 1f;   // (no domain reload: a fast forward left running mustn't carry over)
             SceneManager.sceneLoaded -= OnLoaded;
             SceneManager.sceneLoaded += OnLoaded;
         }

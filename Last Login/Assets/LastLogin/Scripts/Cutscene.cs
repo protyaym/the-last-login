@@ -88,6 +88,7 @@ namespace LastLogin
             src.ignoreListenerVolume = true;   // the house's sound goes down under it, not it
             src.ignoreListenerPause = true;
             src.bypassReverbZones = true;
+            src.volume = GameVolume.Master;   // (it ignores the listener: the visitor's volume, here)
             gain = gameObject.AddComponent<CutsceneGain>();   // (after the source: its filter)
             gain.Gain = Mathf.Pow(10f, GainDb / 20f);
             vp = gameObject.AddComponent<VideoPlayer>();
@@ -170,7 +171,7 @@ namespace LastLogin
             playing = false;   // the game goes on (its own black under it)
             Done = true;
             if (down != null) StopCoroutine(down);
-            if (restoreWorld) yield return Listener(1f, WorldUp);
+            if (restoreWorld) yield return Listener(GameVolume.Master, WorldUp);
             Destroy(gameObject);
         }
 
@@ -185,6 +186,9 @@ namespace LastLogin
             }
             AudioListener.volume = to;
         }
+
+        /// The visitor's volume changed (GameVolume) while this one is set up or playing.
+        public void Rescale(float was, float now) { if (src) src.volume = was > 0.0001f ? Mathf.Clamp01(src.volume * now / was) : now; }
 
         /// As Enter does: to black and on.
         public void Next() { if (playing) skip = true; }

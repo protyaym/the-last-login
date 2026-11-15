@@ -45,6 +45,9 @@ namespace LastLogin
         public static State Status => (State)status;
         /// What the worker last said (the device, or why there's none).
         public static string Detail => detail;
+        /// The runtime is there and has looked, and no eye tracker is plugged in (or no runtime at all):
+        /// the title needn't wait for one (user, 2026-11-15: no tracker -> straight to the logos).
+        public static bool NoDevice => Status == State.NoRuntime || (Status == State.Searching && detail == "no tracker connected");
         /// The tracker is the game's gaze now.
         public static bool Active => Instance != null && !Disabled && UseTracker && Status == State.Connected;
         /// Active, but no valid gaze for lostAfter seconds.

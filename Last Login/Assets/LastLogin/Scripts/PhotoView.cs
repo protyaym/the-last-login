@@ -188,7 +188,7 @@ namespace LastLogin
         {
             var p = photo.people[i];
             message = p.line;
-            Voice.Say(p.answer ? "chiro_ren" : "chiro_thats_me", "CHIRO", p.line, false);
+            // (no voice: user, 2026-11-15 -- the text-to-speech "That's me." / "Ren." is gone; the line shows)
             if (p.answer)
             {
                 step = Step.Answered; answeredAt = Time.unscaledTime; shown = i;

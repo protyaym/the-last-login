@@ -460,6 +460,45 @@ public class SmokeTests
         finally { gaze.SetValue(null, null); if (IsOpen()) t.GetMethod("Resume").Invoke(menu, null); }
     }
 
+    /// Settings' volume by the gaze (user, 2026-11-15): QUIETER takes a tenth off, the listener follows
+    /// at once, LOUDER puts it back; the level is remembered (GameVolume, PlayerPrefs).
+    [UnityTest]
+    public IEnumerator SettingsVolumeByGaze()
+    {
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        yield return new WaitForSeconds(0.5f);
+        var menu = Of("PauseMenu").Single();
+        var t = menu.GetType();
+        var gv = Runtime("GameVolume").GetProperty("Master");
+        var pc = Of("PlayerController").Single();
+        var gaze = pc.GetType().GetField("GazeOverride");
+        float was = (float)gv.GetValue(null);
+        try
+        {
+            gv.SetValue(null, 0.8f);
+            Assert.That(AudioListener.volume, Is.EqualTo(0.8f).Within(0.001f), "the listener takes the volume");
+            gaze.SetValue(null, (Vector2?)new Vector2(Screen.width / 2f, Screen.height * 0.1f));
+            t.GetMethod("Show").Invoke(menu, null);
+            yield return null;
+            t.GetMethod("Fire", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(menu, new object[] { 1 });   // SETTINGS
+            Assert.IsTrue((bool)t.GetProperty("OnSettings").GetValue(menu), "on the settings page");
+            yield return new WaitForSecondsRealtime(0.3f);
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetMethod("VolumeButtonCentre").Invoke(menu, new object[] { false }));
+            yield return new WaitForSecondsRealtime(0.9f);   // one dwell (2/3 s)
+            Assert.That((float)gv.GetValue(null), Is.EqualTo(0.7f).Within(0.001f), "QUIETER: a tenth down");
+            Assert.That(AudioListener.volume, Is.EqualTo(0.7f).Within(0.001f), "and the sound with it");
+            gaze.SetValue(null, (Vector2?)new Vector2(Screen.width / 2f, Screen.height * 0.95f));
+            yield return new WaitForSecondsRealtime(0.4f);
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetMethod("VolumeButtonCentre").Invoke(menu, new object[] { true }));
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.That((float)gv.GetValue(null), Is.EqualTo(0.8f).Within(0.001f), "LOUDER: back up");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_settings_volume.png");
+            yield return null;
+        }
+        finally { gaze.SetValue(null, null); if ((bool)t.GetProperty("IsOpen").GetValue(null)) t.GetMethod("Resume").Invoke(menu, null); gv.SetValue(null, was); }
+    }
+
     /// RESTART (it was QUIT) by the gaze: the house reloads to the title, time running, no route.
     [UnityTest]
     public IEnumerator PauseMenuRestartsTheVisit()
@@ -1604,7 +1643,7 @@ public class SmokeTests
             var display = (MonoBehaviour)lap.GetType().GetField("display").GetValue(lap);
             StringAssert.Contains("always with you", (string)display.GetType().GetProperty("Text").GetValue(display), "Ren types to her on her laptop");
             var slot = Of("CutsceneSlot").Single();
-            Assert.AreEqual(1, (int)slot.GetType().GetProperty("Plays").GetValue(slot), "then the cutscene's slot, once");
+            Assert.AreEqual(0, (int)slot.GetType().GetProperty("Plays").GetValue(slot), "no slot card after the copy (user, 2026-11-15: the closing cutscene is the outro)");
             Assert.IsFalse((bool)slot.GetType().GetProperty("Playing").GetValue(slot), "and it ended");
             Assert.That(movedBy, Is.LessThan(0.0001f), "the malfunction is on the screen: the computer doesn't shake");
             float darkest = (float)termMb.GetType().GetProperty("LowestGain").GetValue(termMb);
@@ -1875,6 +1914,46 @@ public class SmokeTests
         finally { gaze.SetValue(null, null); }
     }
 
+    /// The developer's → and Shift+→ (user, 2026-11-15): → does the fuse box task at once (not
+    /// counted as the visitor's auto-solve); Shift+→ isn't taken with a task up, and between tasks
+    /// runs the game at 8x until the next one (the photo), then back to 1x.
+    [UnityTest]
+    public IEnumerator DevKeysSkipTheTaskAndFastForward()
+    {
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        yield return JumpToHall();
+        var tour = Of("GuidedTour").Single();
+        var gaze = Of("PlayerController").Single().GetType().GetField("GazeOverride");
+        System.Func<string, object> Prop = n => tour.GetType().GetProperty(n).GetValue(tour);
+        System.Func<string, bool> Call = n => (bool)tour.GetType().GetMethod(n).Invoke(tour, null);
+        try
+        {
+            gaze.SetValue(null, (Vector2?)new Vector2(-5000f, -5000f));   // looking at nothing
+            yield return Until(() => (bool)Prop("AwaitingTask") && (string)Prop("BeatName") == "Fuse box", 20f);
+            Assert.IsFalse(Call("FastForward"), "no fast forward with a task up");
+            Assert.IsTrue(Call("SkipTask"));
+            yield return Until(() => !(bool)Prop("AwaitingTask"), 8f);
+            Assert.IsFalse((bool)Prop("AwaitingTask"), "the fuse box was done by the key");
+            Assert.AreEqual(0, (int)Prop("AutoSolved"), "a skip isn't the visitor's auto-solve");
+            Assert.IsTrue((bool)Of("HouseLights").Single().GetType().GetField("lightsOn").GetValue(Of("HouseLights").Single()), "the power is back");
+            Assert.IsTrue(Call("FastForward"));
+            Assert.AreEqual(8f, Time.timeScale, 0.01f);
+            float t0 = Time.realtimeSinceStartup, g0 = Time.time;
+            yield return Until(() => (bool)Prop("AwaitingTask"), 15f);
+            float real = Time.realtimeSinceStartup - t0, game = Time.time - g0;
+            Debug.Log($"[Test] fast forward to '{Prop("BeatName")}': {game:0.0} s of the walk in {real:0.0} s");
+            Assert.IsTrue((bool)Prop("AwaitingTask"), "stopped at the next task");
+            Assert.IsFalse((bool)Prop("FastForwarding"));
+            Assert.AreEqual(1f, Time.timeScale, 0.01f, "back to normal speed");
+            Assert.Greater(game, real * 3f, "it ran fast");
+            Assert.IsTrue(Call("SkipTask"));
+            yield return Until(() => !(bool)Prop("AwaitingTask"), 12f);
+            Assert.IsFalse((bool)Prop("AwaitingTask"), "the next task skipped too");
+        }
+        finally { gaze.SetValue(null, null); Time.timeScale = 1f; }
+    }
+
     /// The end of the visit (user, 2026-11-14): after Ren's last message on her laptop the picture
     /// and the sound fade to black, no reticle, and about 30 s after the message the house goes back
     /// to the title for the next visitor, its sound up again. From the developer's L, every task done
@@ -1907,12 +1986,22 @@ public class SmokeTests
             Assert.That(AudioListener.volume, Is.LessThan(0.01f), "the sound faded out with the picture");
             Assert.That((float)tour.GetType().GetField("fade", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(tour), Is.GreaterThan(0.99f), "black");
             Assert.IsTrue(tour != null, "still black, not yet the title");
-            yield return Until(() => tour == null, 20f);
-            Assert.IsTrue(tour == null, "the house reloaded");
+            // (user, 2026-11-15) not back to the title by itself: the end screen, RESTART or EXIT
+            var pm = Runtime("PauseMenu");
+            bool EndUp() => (bool)pm.GetProperty("EndOpen").GetValue(null);
+            yield return Until(EndUp, 20f);
+            Assert.IsTrue(EndUp(), "the end screen");
+            yield return new WaitForSecondsRealtime(3f);
+            Assert.IsTrue(tour != null && EndUp(), "it waits: no return to the title by itself");
+            var menu = pm.GetProperty("Instance").GetValue(null);
+            gaze.SetValue(null, (Vector2?)(Vector2)pm.GetMethod("EndButtonCentre").Invoke(menu, new object[] { false }));   // RESTART
+            yield return Until(() => tour == null, 5f);
+            Assert.IsTrue(tour == null, "RESTART by gaze reloaded the house");
             yield return null;
             Assert.IsTrue((bool)Runtime("StartScreen").GetProperty("Holding").GetValue(null), "back on the title");
             Assert.IsFalse((bool)tourType.GetProperty("Ending").GetValue(null));
-            Assert.AreEqual(1f, AudioListener.volume, "the sound is back");
+            Assert.IsFalse(EndUp());
+            Assert.That(AudioListener.volume, Is.EqualTo((float)Runtime("GameVolume").GetProperty("Master").GetValue(null)).Within(0.001f), "the sound is back");
         }
         finally
         {
@@ -1994,11 +2083,35 @@ public class SmokeTests
             Assert.That(AudioListener.volume, Is.LessThan(0.01f), "the house is silent");
             Assert.IsTrue(tour != null, "not the title yet");
             cl.GetType().GetMethod("Next").Invoke(cl, null);
-            yield return Until(() => tour == null, 8f);
-            Assert.IsTrue(tour == null, "the house reloaded");
+            // then the credits (user, 2026-11-15), over the black
+            var cr = Runtime("Credits");
+            bool Rolling() => (bool)cr.GetProperty("Playing").GetValue(null);
+            yield return Until(Rolling, 6f);
+            Assert.IsTrue(Rolling(), "the credits roll after the closing cutscene");
+            yield return new WaitForSecondsRealtime(4f);
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_credits.png");
+            yield return null;
+            Assert.IsTrue(tour != null, "not the title during the credits");
+            var roll = Object.FindAnyObjectByType(cr) as MonoBehaviour;
+            roll.GetType().GetMethod("Next").Invoke(roll, null);   // the operator's Enter
+            // the end screen (user, 2026-11-15): RESTART or EXIT
+            var pm = Runtime("PauseMenu");
+            bool EndUp() => (bool)pm.GetProperty("EndOpen").GetValue(null);
+            yield return Until(EndUp, 10f);
+            Assert.IsTrue(EndUp(), "RESTART / EXIT after the credits");
+            Assert.IsTrue(tour != null, "not back to the title by itself");
+            var menu = pm.GetProperty("Instance").GetValue(null);
+            var restartAt = (Vector2)pm.GetMethod("EndButtonCentre").Invoke(menu, new object[] { false });
+            gaze.SetValue(null, (Vector2?)(restartAt + new Vector2(0f, 400f)));   // on neither, for the picture
+            yield return new WaitForSecondsRealtime(0.5f);
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_end_screen.png");
+            yield return null;
+            gaze.SetValue(null, (Vector2?)restartAt);
+            yield return Until(() => tour == null, 5f);
+            Assert.IsTrue(tour == null, "RESTART reloaded the house");
             yield return null;
             Assert.IsTrue(Holding(), "back on the title");
-            Assert.AreEqual(1f, AudioListener.volume, "the sound is back");
+            Assert.That(AudioListener.volume, Is.EqualTo((float)Runtime("GameVolume").GetProperty("Master").GetValue(null)).Within(0.001f), "the sound is back, at the visitor's volume");
         }
         finally
         {

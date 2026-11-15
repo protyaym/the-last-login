@@ -109,6 +109,8 @@ namespace LastLogin
             // the logos first, the way a tube TV comes on (LogoIntro); the game's logo, settled, is
             // then the title: START comes up under it (user, 2026-11-13: "replace the screen with
             // the logo, put the start button there")
+            // no eye tracker plugged in (the runtime looked and found none): straight into the first logo
+            LogoIntro.Direct = !TobiiGaze.Disabled && TobiiGaze.Simulated == null && !TobiiGaze.Active && TobiiGaze.NoDevice;
             if (LogoIntro.Run(root))
             {
                 logos = LogoIntro.Instance;

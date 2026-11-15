@@ -160,10 +160,17 @@ namespace LastLogin
             return r;
         }
 
+        /// Straight in (user, 2026-11-15: "if there are no tobii eye tracker connected directly go to
+        /// the Illuminati games logo animation, skip everything before it"): no black lead and no
+        /// set coming on -- the first logo starts as soon as its video is ready. StartScreen sets it
+        /// when there's no tracker (not with -noTobii or in tests, which keep the sequence as it was).
+        public static bool Direct;
+
         IEnumerator Play()
         {
             Stage = "lead";
-            for (float t = 0f; t < Lead || (!players[0].isPrepared && t < Lead + 4f); t += Time.unscaledDeltaTime) yield return null;
+            float lead = Direct ? 0f : Lead;
+            for (float t = 0f; t < lead || (!players[0].isPrepared && t < lead + 4f); t += Time.unscaledDeltaTime) yield return null;
             int shown = -1;
             for (int i = 0; i < players.Length; i++)
             {
@@ -175,7 +182,13 @@ namespace LastLogin
                 Started++;
                 skip = false;
                 StartCoroutine(Score(i));   // its sound, in step with the picture
-                if (shown < 0) { vp.Play(); yield return TurnOn(i); }
+                if (shown < 0 && Direct)
+                {
+                    vp.Play();
+                    screen.texture = targets[i]; screen.color = Color.white; Calm(i);
+                    frame.localScale = Vector3.one; glow.color = new Color(1, 1, 1, 0);
+                }
+                else if (shown < 0) { vp.Play(); yield return TurnOn(i); }
                 else yield return FadeBetween(shown, i);
                 shown = i;
                 Stage = "logo " + (i + 1);

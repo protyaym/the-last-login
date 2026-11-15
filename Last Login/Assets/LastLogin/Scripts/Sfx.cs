@@ -80,7 +80,7 @@ namespace LastLogin
             // no domain or scene reload: statics and the listener's state survive from the last
             // session -- a session stopped while paused, or in the end's fade, left the game silent
             if (!DevPause.Paused) AudioListener.pause = false;
-            AudioListener.volume = 1f;
+            GameVolume.Apply();
             Volume = 1f; Focus = 0f;
             Played.Clear();
             if (instance) return;

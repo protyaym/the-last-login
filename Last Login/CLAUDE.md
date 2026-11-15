@@ -169,6 +169,66 @@ in black on its own, so the game adds no fades round them.
   `NoteIsPickedUpByLookingAtIt` updated (taken at 1 s, no buttons, back by itself) and passing;
   `GuidedWalkReachesRensRoom`, `CreamBookIsPickedUpByLookingAtIt` pass. The rest of the suite not re-run.
 
+## After the exhibition (user, 2026-11-15) -- override the notes below
+
+- **The family photo is silent**: "That's me." / "Ren." show as text only (`PhotoView.Choose`); the TTS
+  clips `chiro_ren`, `chiro_thats_me` moved to `SourceArt/voice_outdated/placeholders/`.
+- **No tracker: straight to the logos.** `TobiiGaze.NoDevice` (the runtime looked and found no tracker, or
+  no runtime): `GazeCalibration` stops waiting at once (was up to `ConnectWait` 4 s of black) and
+  `StartScreen` sets `LogoIntro.Direct` -- no black lead, no tube coming on, the Illuminati Games logo
+  starts as soon as its video is ready. With a tracker, or `-noTobii` / tests: as before.
+- **Volume in Settings** (`Scripts/GameVolume.cs`, `PauseMenu`): QUIETER / LOUDER pixel buttons and a
+  ten-step amber bar with "Volume: N %", tenths, remembered (PlayerPrefs `LastLogin.Volume`). The
+  listener's level is `GameVolume.Master` (every former `AudioListener.volume = 1f` is `GameVolume.Apply()`);
+  the cutscenes' own sources (they ignore the listener) take it too (`Cutscene.Rescale`). Test
+  `SettingsVolumeByGaze` -> `Snapshots/ui_settings_volume.png`.
+- **The empty cutscene slot after the copy is gone** (its card "CUTSCENE SLOT after_copy ... (P26b)"):
+  the beat is removed from the walk; the closing cutscene is the outro. `CutsceneSlot` stays, unused.
+- **Credits after the outro** (`Scripts/Credits.cs`, `GuidedTour.RollCredits`): on black, a slow roll
+  up (58 px/s at 1080p) -- the title, Illuminati Games, Designed by (Aakash Singh, Duwarakeswar D S,
+  Protyay Mukhopadhyay, Maheedhar Sai K), For (DES638 Human-Machine Interaction; First Semester, Masters
+  in Design; Department of Design, IIT Kanpur), Supervised by (Dr. Gowdham Prabhakar, In-Charge of HIVE Lab
+  (Harmony, Interaction, and Versatile Exploration Lab); the website links it to home.iitk.ac.in/~gowdhampg/), As part of the
+  (HMI Horizon '26 Exhibition), Voice credit (Oorja Joshi), and the Peugeot model's CC BY line; the
+  last block stops mid-screen, holds 4 s, fades. Then 2.5 s of black and the title. Georgia / Courier
+  New from the OS (IMGUI, depth -1001). Enter / Esc / click skip it. Off where cutscenes are off.
+  `CutscenesOpenAndCloseTheVisit` checks it -> `Snapshots/ui_credits.png`.
+
+## The end screen, and the editor opening fullscreen (user, 2026-11-15) -- override the notes below
+
+- **After the credits: RESTART or EXIT** ("when the end credit finishes, dont restart again"): no return
+  to the title by itself. `GuidedTour.EndMenu` (beat "End menu", `EndMenuAfter` 1.2 s of black after the
+  credits) -> `PauseMenu.ShowEnd`: on black, the title's lettering, RESTART (-> `GuidedTour.ToTitle`, as
+  before) and EXIT (`PauseMenu.ExitGame`: stops play in the editor, `Application.Quit` in a build), the
+  menu's buttons (gaze 2/3 s or click; Esc / P don't close it). `PauseMenu.EndOpen` / `Showing` (SimHUD's
+  reticle). The pixel font gained X. With no cutscene / credits (tests, -noCutscenes) it comes
+  `EndToTitleSeconds` after Ren's last message. `BlackAfterClosing` is gone. Tests
+  `TheVisitEndsInBlackAndReturnsToTheTitle`, `CutscenesOpenAndCloseTheVisit` (RESTART by gaze) ->
+  `Snapshots/ui_end_screen.png`.
+- **The editor came up fullscreen, no menus, the first time after the Hub** (closed and opened again:
+  normal). Cause, reproduced: the editor was quit while the game played fullscreen -- the layout saved on
+  quitting kept PlayFullscreen's borderless popup (and the docked Game view on Display 8), and the next
+  start put it back over the whole monitor as a plain "Game" window (its title and toolbar reset, so the
+  old title check missed it). Fixed in `Editor/PlayFullscreen.cs`: out of fullscreen on
+  `EditorApplication.wantsToQuit` / `quitting` (before the layout is saved), and for 20 s after a start
+  any Game view in a popup container is closed and a Game view left on Display 8 goes back to Display 1.
+  Check: `Editor/FullscreenQuitCheck.cs` (`-executeMethod LastLogin.Build.FullscreenQuitCheck.Repro` quits
+  mid-play; `.Inspect` lists the windows after a start) -> `Snapshots/fullscreen_quit_check.txt`. Back up
+  `UserSettings/Layouts/default-6000.dwlt` before running Repro (it saves the layout).
+
+## Developer skip keys (user, 2026-11-15)
+
+Editor, dev builds and `-dev` only (`DevPause.Allowed`, like L); not on the title, the pause menu or while frozen.
+- **→ (right arrow)**: the task that's up now is done at once, exactly as the 60 s auto-solve does it
+  (`GuidedTour.SkipTask` -> `AutoSolve(target, byKey: true)`; not counted in `AutoSolved`; console
+  `[Tour] '<beat>' skipped (→)`). An open viewer or puzzle is finished.
+- **Shift+→**: fast forward -- the game at `GuidedTour.FastForwardScale` (8x) until the next task comes up,
+  the visit ends or a cutscene / the credits start; Shift+→ again stops it. Not taken while a task is up
+  (→ first). The listener at 30 % of `GameVolume.Master` meanwhile. `DevPause.SetScale` keeps the speed
+  across a Space freeze; `DevPause.Init` and `GuidedTour.OnDestroy` put timeScale back to 1.
+- SimHUD shows "TASK SKIPPED" (1.5 s) / "FAST FORWARD 8x" top right; the H box lists both.
+- Test `DevKeysSkipTheTaskAndFastForward` (fuse box skipped, fast forward to the photo, the photo skipped).
+
 ## Play fills the screen (user, 2026-11-14 evening: "Whenever I hit play the game needs to go full screen on windows")
 
 `Editor/PlayFullscreen.cs`: Unity 6.6's editor has no fullscreen Game view, so on Play (at `ExitingEditMode`,

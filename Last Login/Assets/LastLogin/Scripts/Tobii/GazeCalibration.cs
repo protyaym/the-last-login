@@ -128,7 +128,8 @@ namespace LastLogin
         {
             busy = true;
             yield return null;   // the title is built, the camera on the street
-            for (float t = 0; t < ConnectWait && !TrackerFeed.Available && TrackerFeed.Possible; t += Time.unscaledDeltaTime) yield return null;
+            // (no tracker plugged in: on at once, no 4 s of black -- user, 2026-11-15)
+            for (float t = 0; t < ConnectWait && !TrackerFeed.Available && TrackerFeed.Possible && !(TobiiGaze.Simulated == null && TobiiGaze.NoDevice); t += Time.unscaledDeltaTime) yield return null;
             if (!TrackerFeed.Available)
             {
                 Debug.Log($"[GazeCalibration] no tracker connected ({TrackerFeed.Status}): the title without the lights");

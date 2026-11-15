@@ -70,8 +70,8 @@ namespace LastLogin
             float w = Screen.width, h = Screen.height;
             if (TobiiGaze.Checking) return;   // the gaze check (GazeCheck) has the screen
             if (LogoIntro.Playing) return;   // the logos before the title: nothing over them
-            if (Cutscene.Playing) return;    // the opening and closing cutscenes: nothing over them either
-            if (GuidedTour.Ending && !PauseMenu.IsOpen) return;   // the visit's end: black, no reticle
+            if (Cutscene.Playing || Credits.Playing) return;    // the opening and closing cutscenes: nothing over them either
+            if (GuidedTour.Ending && !PauseMenu.Showing) return;   // the visit's end: black, no reticle (till its RESTART / EXIT)
             if (StartScreen.Holding && StartScreen.Instance)
             {
                 // the title: only the reticle, at the gaze, shrinking with START's dwell
@@ -81,9 +81,9 @@ namespace LastLogin
                 // read the tracker's state; the operator has it in the H box, TobiiGaze.Describe)
                 return;
             }
-            if (PauseMenu.IsOpen && PauseMenu.Instance)
+            if (PauseMenu.Showing && PauseMenu.Instance)
             {
-                // the pause menu: only the reticle, at the gaze
+                // the pause menu (or the end screen): only the reticle, at the gaze
                 var g = PlayerController.GazePoint;
                 Reticle.Draw(new Vector2(g.x, h - g.y), h / 1080f, PauseMenu.Instance.Hot, PauseMenu.Instance.Dwell01);
                 return;
@@ -92,6 +92,14 @@ namespace LastLogin
             {
                 var st = new GUIStyle(big) { fontSize = Mathf.RoundToInt(26 * h / 1080f), fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
                 GuiText.Shadowed(new Rect(w - 420, 18, 400, 40), "PAUSED", st, new Color(1f, 0.85f, 0.62f), new Color(0, 0, 0, 0.7f));
+            }
+            // the developer's → / Shift+→ (GuidedTour.DevSkipKeys): say what happened, top right
+            string dev = tour && tour.FastForwarding ? $"FAST FORWARD {GuidedTour.FastForwardScale:0}x"
+                       : Time.unscaledTime - GuidedTour.SkippedAt < 1.5f ? "TASK SKIPPED" : null;
+            if (dev != null && !DevPause.Paused)
+            {
+                var st = new GUIStyle(big) { fontSize = Mathf.RoundToInt(26 * h / 1080f), fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
+                GuiText.Shadowed(new Rect(w - 420, 18, 400, 40), dev, st, new Color(1f, 0.85f, 0.62f), new Color(0, 0, 0, 0.7f));
             }
             if (Inventory.Open)
             {
@@ -153,12 +161,12 @@ namespace LastLogin
                            "E / click: doors, pick up   Look 2 s: open, pick up\nLook at the bottom left: the tray\n" +
                            "Tab skip the guided walk\n" +
                            $"K lights ({(lights && lights.lightsOn ? "on" : "off")})   N {(lights && lights.day ? "day" : "dusk, rain")}   F flashlight\n" +
-                           (DevPause.Allowed ? "Space freeze   L skip to the laptop (dev)\n" : "") + "O coords   Y copy   T go to copied   F12 shot\n" +
+                           (DevPause.Allowed ? "Space freeze   L skip to the laptop (dev)\nRight arrow skip the task   Shift+Right fast forward\n" : "") +"O coords   Y copy   T go to copied   F12 shot\n" +
                            "H hide this\n\n<b>Go to</b> (the chapter played up to there;\nShift: just go)\n";
                 if (rooms)
                     for (int i = 0; i < rooms.zones.Count && i < 10; i++)
                         t += $"{(i + 1) % 10}  {rooms.zones[i].name}\n";
-                GUI.Box(new Rect(14, 14, 400, 20 + 19 * ((DevPause.Allowed ? 18 : 17) + Mathf.Min(10, rooms ? rooms.zones.Count : 0))), GUIContent.none, box);
+                GUI.Box(new Rect(14, 14, 400, 20 + 19 * ((DevPause.Allowed ? 19 : 17) + Mathf.Min(10, rooms ? rooms.zones.Count : 0))), GUIContent.none, box);
                 GUI.Label(new Rect(26, 22, 390, 620), t, small);
             }
         }

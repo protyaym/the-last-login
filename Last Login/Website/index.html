@@ -1,0 +1,854 @@
+<title>Case File 92-0713</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=VT323&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: a night desk with an Alder County case folder on it. Documents are paper sheets laid on the desk;
+   the CRT transcript is a phosphor screen; plans are carbon-blue drawings. One look, dark by design. */
+:root {
+  --desk: #15131a; --desk-2: #1f1c25; --desk-line: #2c2833; --on-desk: #d8cfbf; --on-desk-dim: #9c9386;
+  --paper: #ece4d0; --paper-2: #e3d8bd; --manila: #cdb27b; --manila-dk: #a98d55;
+  --ink: #26221d; --ink-soft: #5d554a; --carbon: #34477c; --stamp: #a3272b;
+  --amber: #e9a14b; --phosphor: #93e6a0; --crt: #0b130e;
+  --f-type: "Special Elite", "Courier New", monospace;
+  --f-doc: "Courier Prime", "Courier New", Courier, monospace;
+  --f-crt: "VT323", "Lucida Console", monospace;
+  --f-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--desk) radial-gradient(ellipse at 50% -10%, #2a2433 0%, var(--desk) 60%) fixed;
+  color: var(--on-desk); font-family: var(--f-doc); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+a { color: var(--amber); }
+:focus-visible { outline: 2px dashed var(--amber); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--f-type); font-weight: 400; text-wrap: balance; line-height: 1.2; margin: 0; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* ---- folder tabs (the site's navigation) */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--desk); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--desk); padding-top: 12px; }
+.tabs .wrap { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; border-bottom: 3px solid var(--manila-dk); }
+.tab {
+  font-family: var(--f-type); font-size: 15px; letter-spacing: .06em; color: var(--ink); background: var(--manila-dk);
+  border: 0; border-radius: 10px 10px 0 0; padding: 9px 18px 7px; cursor: pointer; text-decoration: none;
+}
+.tab[aria-current="true"] { background: var(--manila); padding-bottom: 10px; }
+.tab.restricted { background: #7d2a2b; color: #f3dfd5; }
+.tab.restricted[aria-current="true"] { background: var(--stamp); }
+.tabs .case { margin-left: auto; font-size: 12px; letter-spacing: .14em; color: var(--on-desk-dim); padding: 0 0 6px; }
+
+.view { padding-block: 36px 80px; }
+.view[hidden] { display: none !important; }
+
+/* ---- paper */
+.sheet {
+  background: var(--paper); color: var(--ink); padding: clamp(20px, 4vw, 44px);
+  box-shadow: 0 1px 0 #fff4 inset, 0 18px 40px -18px #000c, 0 2px 6px #0007; position: relative;
+}
+.sheet.aged { background: var(--paper-2); }
+.sheet + .sheet { margin-top: 28px; }
+.kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); }
+.kicker.desk { color: var(--on-desk-dim); }
+.form-head { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 20px; display: grid; gap: 4px; }
+.form-head h2 { font-size: clamp(22px, 3.2vw, 30px); }
+.form-grid { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 2px 18px; font-size: 14px; }
+.form-grid dt, .form-grid dd { overflow-wrap: anywhere; }
+main { overflow-x: clip; }
+.form-grid dt { text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+.form-grid dd { margin: 0; }
+.prose { display: grid; gap: 14px; max-width: 68ch; }
+.prose em { font-style: italic; }
+.stamp {
+  font-family: var(--f-type); color: var(--stamp); border: 3px solid var(--stamp); border-radius: 4px; padding: 4px 12px;
+  letter-spacing: .12em; text-transform: uppercase; display: inline-block; transform: rotate(-6deg); opacity: .85;
+  mix-blend-mode: multiply;
+}
+.hand { font-family: var(--f-hand); font-size: 24px; line-height: 1.15; color: #1f2e76; }
+.section-title { display: grid; gap: 6px; margin: 64px 0 22px; }
+.section-title h2 { font-size: clamp(26px, 4vw, 40px); color: var(--on-desk); }
+.section-title p { color: var(--on-desk-dim); max-width: 68ch; }
+.index { counter-reset: none; display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.index button {
+  all: unset; cursor: pointer; display: grid; grid-template-columns: 4ch 1fr; gap: 10px; padding: 4px 0;
+  border-bottom: 1px dotted #0004; width: 100%;
+}
+.index button:hover span:last-child { text-decoration: underline; }
+.index button:focus-visible { outline: 2px dashed var(--stamp); }
+
+/* ---- photos */
+.photo { background: #f7f3ea; padding: 10px 10px 12px; box-shadow: 0 10px 24px -10px #000b; display: grid; gap: 8px; color: var(--ink); }
+.photo img { width: 100%; height: auto; cursor: zoom-in; background: #222; }
+.photo figcaption { font-size: 13px; line-height: 1.45; }
+.photo figcaption b { letter-spacing: .06em; }
+figure { margin: 0; }
+.tilt-l { transform: rotate(-1.2deg); } .tilt-r { transform: rotate(1deg); }
+.grid-2 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+.grid-3 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+
+/* ---- cover */
+.folder {
+  background: linear-gradient(180deg, var(--manila) 0%, #c3a66d 100%); color: var(--ink); position: relative;
+  padding: clamp(24px, 5vw, 56px); box-shadow: 0 30px 60px -24px #000, 0 2px 0 #fff3 inset; margin-top: 20px;
+}
+.folder::before {
+  content: "92-0713"; position: absolute; top: -30px; left: 0; background: var(--manila); padding: 6px 22px 4px;
+  border-radius: 10px 10px 0 0; font-family: var(--f-type); letter-spacing: .1em;
+}
+.cover-grid { display: grid; gap: clamp(20px, 4vw, 48px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.cover-grid > * { min-width: 0; }
+.label-card { background: var(--paper); padding: 22px; border: 1px solid #0003; display: grid; gap: 10px; }
+.label-card h1 { font-size: clamp(30px, 5vw, 52px); letter-spacing: .02em; }
+.lede { font-size: 18px; line-height: 1.55; max-width: 60ch; }
+.doors { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 34px; }
+.door {
+  all: unset; box-sizing: border-box; cursor: pointer; background: var(--paper); color: var(--ink); padding: 22px 24px; display: grid; gap: 10px;
+  border-left: 8px solid var(--manila-dk); box-shadow: 0 12px 24px -14px #000c; transition: transform .2s ease;
+}
+.door:hover { transform: translateY(-3px); }
+.door:focus-visible { outline: 3px dashed var(--amber); }
+.door.red { border-left-color: var(--stamp); }
+.door h3 { font-size: 24px; }
+.door .go { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
+
+/* ---- fact table */
+.facts { width: 100%; border-collapse: collapse; font-size: 14px; }
+.facts th, .facts td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid #0002; vertical-align: top; }
+.facts th { width: 34%; text-transform: uppercase; letter-spacing: .08em; font-weight: 400; color: var(--ink-soft); }
+
+/* ---- timeline */
+.log { display: grid; gap: 0; }
+.log .row { display: grid; grid-template-columns: minmax(110px, 170px) 1fr; gap: 18px; padding: 12px 0; border-bottom: 1px solid #0002; }
+.log .row > * { min-width: 0; }
+.log time { font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.log .row.key time { color: var(--stamp); }
+@media (max-width: 520px) { .log .row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- people */
+.dossier { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: start; }
+.dossier > * { min-width: 0; }
+.dossier .mug { width: 140px; aspect-ratio: 4/5; background: #2b2730; display: grid; place-items: center; color: #cfc6b7; font-family: var(--f-type); font-size: 12px; letter-spacing: .1em; text-align: center; padding: 8px; overflow: hidden; }
+.dossier .mug img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.dossier h3 { font-size: 22px; }
+@media (max-width: 520px) { .dossier { grid-template-columns: 1fr; } .dossier .mug { width: 120px; } }
+
+/* ---- scenes */
+.scene { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; align-items: center; padding: 26px 0; border-top: 1px solid var(--desk-line); }
+.scene:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.scene:nth-child(even) .photo { order: 2; }
+.scene .text { display: grid; gap: 10px; }
+.scene .text h3 { font-size: 22px; color: var(--on-desk); }
+.scene .text p { color: var(--on-desk); max-width: 60ch; }
+.scene .beat { font-size: 12px; letter-spacing: .16em; color: var(--amber); text-transform: uppercase; }
+@media (max-width: 760px) { .scene, .scene:nth-child(even) { grid-template-columns: 1fr; } .scene:nth-child(even) .photo { order: 0; } }
+
+/* ---- CRT transcript */
+.crt {
+  background: radial-gradient(ellipse at center, #10201a 0%, var(--crt) 75%); color: var(--phosphor);
+  font-family: var(--f-crt); font-size: 22px; line-height: 1.25; padding: clamp(18px, 4vw, 40px); border-radius: 22px;
+  box-shadow: 0 0 0 14px #cdc4ae, 0 0 0 16px #a99f88, 0 30px 60px -20px #000; position: relative; overflow: hidden;
+  text-shadow: 0 0 6px #93e6a066; margin: 16px;
+}
+.crt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 2px, #0004 2px 3px); }
+.crt .ln { white-space: pre-wrap; }
+.crt .sys { color: #b5d9bb; opacity: .8; }
+.crt .fault { color: #ffcf6e; }
+.crt .ren::before { content: "REN: "; }
+.crt .chiro::before { content: "CHIRO: "; }
+.crt .choice { border: 1px dashed #93e6a088; padding: 6px 10px; margin: 6px 0 10px; display: grid; gap: 2px; }
+.crt .choice small { font-size: 17px; opacity: .75; }
+.crt .thought { font-family: var(--f-hand); color: #f2e3c4; font-size: 23px; text-shadow: none; padding: 6px 0 2px 18px; border-left: 2px solid #f2e3c455; margin: 8px 0; }
+.crt .gap { height: 10px; }
+.crt .ui { background: #0f6f6f; color: #fff; font-family: var(--f-doc); font-size: 15px; padding: 12px; margin: 10px 0; text-shadow: none; display: grid; gap: 6px; }
+.crt .ui .bar { background: #c3c3c3; color: #000; padding: 6px 10px; border: 2px outset #eee; }
+.crt .ui .title { background: #10207a; color: #fff; padding: 2px 8px; font-weight: 700; }
+
+/* ---- exhibits */
+.exhibits { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.exhibit { background: var(--paper); color: var(--ink); display: grid; grid-template-rows: auto 1fr; box-shadow: 0 14px 30px -16px #000c; min-width: 0; }
+.exhibit .tagline { display: flex; justify-content: space-between; gap: 10px; background: var(--manila); padding: 6px 14px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.exhibit .body { padding: 16px; display: grid; gap: 10px; align-content: start; }
+.exhibit .body img { width: 100%; max-height: 360px; object-fit: contain; background: #d9cfb8; cursor: zoom-in; }
+.exhibit h3 { font-size: 20px; }
+.exhibit .found { font-size: 13px; color: var(--ink-soft); }
+.exhibit blockquote { margin: 0; padding: 10px 12px; background: #fff7e3; border-left: 3px solid var(--carbon); font-size: 14px; white-space: pre-line; }
+.exhibit.highlight { outline: 3px solid var(--stamp); outline-offset: 4px; }
+
+/* ---- plans */
+.plan-shell { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .plan-shell { grid-template-columns: 1fr; } }
+.plan-paper { background: #e9e5d6; color: var(--carbon); padding: 14px; box-shadow: 0 14px 30px -16px #000c; }
+.plan-floors { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.plan-floors button { all: unset; cursor: pointer; font-family: var(--f-doc); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 12px; border: 2px solid var(--carbon); color: var(--carbon); }
+.plan-floors button[aria-pressed="true"] { background: var(--carbon); color: #e9e5d6; }
+.plan-floors button:focus-visible { outline: 2px dashed var(--stamp); }
+.plan-scroll { overflow-x: auto; }
+.plan-svg { width: 100%; min-width: 520px; height: auto; display: block; }
+.plan-svg .room { cursor: pointer; }
+.plan-svg .room:hover .fill, .plan-svg .room.on .fill { fill: #f6e7b9; }
+.plan-svg text { font-family: "Courier Prime", monospace; }
+.plan-svg .marker { cursor: pointer; }
+.room-card { background: var(--paper); color: var(--ink); padding: 18px; display: grid; gap: 10px; box-shadow: 0 14px 30px -16px #000c; }
+.room-card h3 { font-size: 22px; }
+.room-card img { width: 100%; cursor: zoom-in; }
+.room-card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.room-card .linky { all: unset; cursor: pointer; text-decoration: underline; color: var(--stamp); }
+
+/* ---- storyboard */
+.board { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.board figure { background: #0d0c10; padding: 8px 8px 10px; display: grid; gap: 6px; }
+.board img { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: zoom-in; }
+.board figcaption { font-size: 13px; color: var(--on-desk); }
+.board figcaption b { color: var(--amber); font-weight: 400; letter-spacing: .1em; }
+
+/* ---- seal */
+.seal { max-width: 720px; margin: 30px auto; text-align: left; display: grid; gap: 16px; }
+.seal .stamp { font-size: clamp(26px, 6vw, 44px); justify-self: start; }
+.seal button { all: unset; cursor: pointer; justify-self: start; background: var(--stamp); color: #f6e9e0; font-family: var(--f-type); font-size: 18px; letter-spacing: .12em; padding: 12px 22px; }
+.seal button:focus-visible { outline: 3px dashed var(--amber); outline-offset: 3px; }
+
+/* ---- making-of */
+.memo-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.memo { background: var(--paper); color: var(--ink); padding: 22px; display: grid; gap: 10px; align-content: start; box-shadow: 0 14px 30px -16px #000c; min-width: 0; }
+.memo h3 { font-size: 20px; }
+.memo ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+.numbers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.numbers div { border-top: 2px solid var(--amber); padding-top: 8px; color: var(--on-desk); }
+.numbers b { display: block; font-family: var(--f-type); font-size: 34px; font-weight: 400; color: var(--amber); font-variant-numeric: tabular-nums; }
+
+.footer { margin-top: 40px; padding-block: 28px 48px; border-top: 1px solid var(--desk-line); color: var(--on-desk-dim); font-size: 13px; display: grid; gap: 6px; }
+.credits { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-bottom: 22px; }
+.credits > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.credits p { color: var(--on-desk); font-size: 15px; line-height: 1.55; }
+
+/* ---- lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 50; background: #08070bf2; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lightbox[hidden] { display: none !important; }
+.lightbox figure { max-width: min(1400px, 100%); max-height: 100%; display: grid; gap: 10px; justify-items: center; }
+.lightbox img { max-height: calc(100vh - 110px); width: auto; object-fit: contain; }
+.lightbox figcaption { color: var(--on-desk); font-size: 14px; max-width: 80ch; text-align: center; }
+.lightbox button { all: unset; cursor: pointer; position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); font-family: var(--f-type); color: var(--on-desk); font-size: 16px; letter-spacing: .1em; padding: 8px 12px; border: 1px solid var(--on-desk-dim); }
+.lightbox button:focus-visible { outline: 2px dashed var(--amber); }
+</style>
+
+<nav class="tabs" aria-label="Case file sections">
+  <div class="wrap">
+    <a class="tab" href="#cover" data-view="cover">COVER</a>
+    <a class="tab" href="#public" data-view="public">PUBLIC RECORD</a>
+    <a class="tab restricted" href="#classified" data-view="classified">CLASSIFIED FILE</a>
+    <span class="case">ALDER COUNTY SHERIFF'S OFFICE &middot; CASE 92-0713</span>
+  </div>
+</nav>
+
+<!-- ============================================================ COVER -->
+<main>
+<section class="view wrap" id="view-cover" data-view="cover">
+  <div class="folder">
+    <div class="cover-grid">
+      <div class="label-card">
+        <span class="kicker">Alder County Sheriff's Office &middot; Investigations Division</span>
+        <h1>THE LAST LOGIN</h1>
+        <dl class="form-grid">
+          <dt>Case no.</dt><dd>92-0713</dd>
+          <dt>Subject</dt><dd>SATO, REN &nbsp;M/16</dd>
+          <dt>Nature</dt><dd>Missing person (juvenile)</dd>
+          <dt>Last seen</dt><dd>Night of July 13, 1992 &middot; Alder Street</dd>
+          <dt>Opened</dt><dd>07/14/92</dd>
+          <dt>Status</dt><dd><b>OPEN</b></dd>
+        </dl>
+        <div><span class="stamp">Still missing</span></div>
+      </div>
+      <figure class="photo tilt-r">
+        <img src="img/house.jpg" alt="The Sato house on Alder Street at dusk, its porch light on" data-cap="The Sato house on Alder Street, at dusk. An in-game render.">
+        <figcaption><b>THE SATO RESIDENCE</b> &middot; Alder Street, 1999. Seven years on, the house is dark.</figcaption>
+      </figure>
+    </div>
+    <div style="margin-top:34px" class="prose">
+      <p class="lede">In July 1992 a sixteen-year-old boy went to his room for the night and was never seen again. Seven years later his sister comes home to the dark house to find out what happened. You play her with nothing but your eyes.</p>
+      <p><i>The Last Login</i> is an eye-tracking narrative game by <b>Illuminati Games</b>. This folder is its case file.</p>
+    </div>
+  </div>
+  <div class="doors">
+    <a class="door" href="#public">
+      <span class="kicker">For anyone</span>
+      <h3>Public record</h3>
+      <p>What the town knew in 1993: the missing poster, the newspaper, the first police photographs, the house and the people in it. What the game is and how you play it. No spoilers.</p>
+      <span class="go">Open the record &rarr;</span>
+    </a>
+    <a class="door red" href="#classified">
+      <span class="kicker">For portfolio reviewers, and players who have finished</span>
+      <h3>Classified file</h3>
+      <p>The whole story and its ending: every scene, the full conversation on Ren's computer, every piece of evidence, the house plans, the cut basement route, the cutscenes and how the game was made.</p>
+      <span class="go">Break the seal &rarr;</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============================================================ PUBLIC -->
+<section class="view wrap" id="view-public" data-view="public" hidden>
+  <div class="sheet">
+    <div class="form-head">
+      <span class="kicker">Public record &middot; released to the press &middot; January 1993</span>
+      <h2>Case summary</h2>
+    </div>
+    <div class="grid-2">
+      <div class="prose">
+        <p>On the night of Monday, July 13, 1992, <b>Ren Sato</b>, 16, went to his room at the family home on Alder Street. In the morning he was gone. The doors were locked. Nothing was taken. His shoes, his wallet, his bicycle and his summer-job savings were all still in the house.</p>
+        <p>Deputies treated it as a runaway. For six months, volunteers walked the woods and divers searched Lake Alder twice. On January 14, 1993, the Sheriff's Office called off the search. The file stayed open.</p>
+        <p>His family left a light on in his room every night after that. <i>"You can see it from the road,"</i> a neighbour told the Gazette.</p>
+        <p>In 1999 his sister <b>Chiro</b>, now nineteen, comes back to the empty house at dusk, in the rain. <i>The Last Login</i> is the night she goes inside.</p>
+      </div>
+      <table class="facts">
+        <tr><th>Game</th><td>The Last Login</td></tr>
+        <tr><th>Studio</th><td>Illuminati Games</td></tr>
+        <tr><th>Genre</th><td>Narrative mystery, first person</td></tr>
+        <tr><th>Played with</th><td>Your eyes only. A Tobii Eye Tracker&nbsp;5 under the screen; no keyboard, no mouse.</td></tr>
+        <tr><th>Length</th><td>About 8 minutes, one visit</td></tr>
+        <tr><th>Setting</th><td>Alder, a small American town. 1992 and 1999.</td></tr>
+        <tr><th>Engine</th><td>Unity 6</td></tr>
+        <tr><th>Shown</th><td>Exhibition booth, November 14, 2026</td></tr>
+        <tr><th>Status</th><td>Not yet released</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="kicker desk">How it plays</span><h2>Where you look is what you do</h2>
+    <p>Nothing in the house moves unless you choose where to look, and hold it there.</p></div>
+  <div class="memo-grid">
+    <div class="memo"><span class="kicker">01 &middot; Look</span><h3>Turn by looking</h3><p>Rest your eyes near the edge of the screen and Chiro turns to look that way. The walk through the house is guided; the looking is yours.</p></div>
+    <div class="memo"><span class="kicker">02 &middot; Hold</span><h3>Choose by holding your look</h3><p>A small white circle follows your eyes. Hold it on a door, a photo or a note for a moment and it shrinks; when it closes, Chiro reaches out.</p></div>
+    <div class="memo"><span class="kicker">03 &middot; Read</span><h3>Read what he left</h3><p>Papers, photos and a machine he built. Some things you clean with your eyes; on his computer, you choose what Chiro says.</p></div>
+  </div>
+
+  <div class="section-title"><span class="kicker desk">Exhibits released to the public</span><h2>The paper trail</h2></div>
+  <div class="exhibits" id="public-exhibits"></div>
+
+  <div class="section-title"><span class="kicker desk">Alder Street</span><h2>The house</h2>
+    <p>A 1950s Cape Cod on a quiet street. The Satos' is the one dark house on the block. Select a room on the plan.</p></div>
+  <div data-plan="public"></div>
+  <div class="grid-3" style="margin-top:26px" id="public-house"></div>
+
+  <div class="section-title"><span class="kicker desk">Persons named in the file</span><h2>The family</h2></div>
+  <div class="grid-2" id="public-people"></div>
+
+  <div class="sheet aged" style="margin-top:56px">
+    <div class="prose">
+      <span class="kicker">Restricted material</span>
+      <h2 style="font-size:26px">The rest of the file is sealed</h2>
+      <p>What Chiro finds in his room, what happens when she turns on his computer, and how it ends are in the classified file. Read it after you've played, or if you're here to see how the game was made.</p>
+      <p><button class="door red" data-go="classified" style="padding:12px 18px"><span class="go">Go to the classified file &rarr;</span></button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CLASSIFIED -->
+<section class="view wrap" id="view-classified" data-view="classified" hidden>
+  <div id="seal" class="sheet seal">
+    <span class="stamp">Restricted</span>
+    <span class="kicker">Case 92-0713 &middot; full file</span>
+    <h2 style="font-size:30px">This file contains the whole story, including how it ends.</h2>
+    <p>It's here for portfolio reviewers and for players who have finished the game. If you're planning to play <i>The Last Login</i>, the public record is the place to start.</p>
+    <button id="break-seal" type="button">BREAK THE SEAL</button>
+  </div>
+
+  <div id="classified-body" hidden>
+    <div class="sheet">
+      <div class="form-head">
+        <span class="kicker">Classified &middot; complete case file &middot; contents</span>
+        <h2>Index of documents</h2>
+      </div>
+      <ol class="index" id="toc"></ol>
+    </div>
+
+    <div class="section-title" id="c-truth"><span class="kicker desk">Document 1</span><h2>What happened to Ren</h2></div>
+    <div class="sheet">
+      <div class="prose">
+        <p><b>Ren Sato</b> built computers the way other boys built model planes. In his attic room on Alder Street, through the spring of 1992, he built <b>DOORWAY</b>: an old helmet hacked into a fourteen-channel brain&ndash;computer headset, its electrodes wired to a homemade amplifier, a 12-bit converter and a serial line into his PC. His drawing of it, <i>"rev C, R. Sato 6/92"</i>, hung on his corkboard. His calendar for July 1992 has the 1st to the 12th crossed off, and the 13th circled twice: <i>"run it"</i>.</p>
+        <p>On the 13th he left a note for his father on the basement pegboard: <i>"Dad &mdash; Full session tonight. If it works, you're the first to see. Don't tell Mom."</i> That night he put the headset on and ran it. The machine took him in.</p>
+        <p>In the morning the doors were locked and his room was empty. To the Sheriff his father wrote <i>"I believe he ran away."</i> Later, in pencil, he struck it out and wrote underneath: <b>"He never left the house."</b> Every July 14 after that, he went down to the machine and typed his son's name. <i>No answer.</i> In 1995 the cursor moved. In 1998: <i>"The drive is dying."</i> The family kept Ren's light on.</p>
+        <p>In 1999 Chiro comes home. She gets the power back on, climbs to the light at the top of the stairs and follows Ren's trail: his note, the book, the headset, the drawing, <i>"switch the PC on"</i>. She sits at his desk and turns it on. DOORWAY loads. The lights die. And Ren types: <b>"Who is this?"</b></p>
+        <p>To him it has been a few hours. His machine is failing. With her own laptop and a serial cable, Chiro copies him out of the dying PC, file by file. On her laptop's screen he writes: <b>"I am here Chiro, always with you."</b></p>
+      </div>
+    </div>
+
+    <div class="section-title" id="c-timeline"><span class="kicker desk">Document 2</span><h2>Timeline</h2></div>
+    <div class="sheet"><div class="log" id="timeline"></div></div>
+
+    <div class="section-title" id="c-people"><span class="kicker desk">Document 3</span><h2>Persons of interest</h2></div>
+    <div class="grid-2" id="classified-people"></div>
+
+    <div class="section-title" id="c-visit"><span class="kicker desk">Document 4</span><h2>The visit, scene by scene</h2>
+      <p>About eight minutes, from the cab to the last message. Bold steps are the player's: everything else plays out around them.</p></div>
+    <div id="scenes"></div>
+
+    <div class="section-title" id="c-transcript"><span class="kicker desk">Document 5</span><h2>Recovered from Ren's computer</h2>
+      <p>The DOORWAY session as it appears on his screen. Chiro's thoughts, heard in her voice, are in the margin. Where the player picks what she says, both options are shown.</p></div>
+    <div class="crt" id="transcript" role="log" aria-label="Transcript of the DOORWAY session"></div>
+
+    <div class="section-title" id="c-evidence"><span class="kicker desk">Document 6</span><h2>Evidence locker</h2>
+      <p>Every object the player can find, read or carry, with where it lies and what it says.</p></div>
+    <div class="exhibits" id="evidence"></div>
+
+    <div class="section-title" id="c-plans"><span class="kicker desk">Document 7</span><h2>House plans</h2>
+      <p>Drawn from the game's own room layout. Red numbers are exhibits; select one, or a room.</p></div>
+    <div data-plan="classified"></div>
+
+    <div class="section-title" id="c-photos"><span class="kicker desk">Document 8</span><h2>Scene photographs, 07/14/92</h2>
+      <p>Taken by Dep. M. Okafor #208 the morning after. Ten photographs on five sheets; they show the room exactly as Chiro finds it seven years later.</p></div>
+    <div class="grid-3" id="police"></div>
+
+    <div class="section-title" id="c-routeb"><span class="kicker desk">Document 9</span><h2>Route B: What Dad knew</h2>
+      <p>A second way through the house, built and playable, switched off for the exhibition to keep every visit near eight minutes.</p></div>
+    <div class="sheet" id="routeb"></div>
+
+    <div class="section-title" id="c-cutscenes"><span class="kicker desk">Document 10</span><h2>The two motion comics</h2>
+      <p>The visit opens and closes on painted motion comics, played in the game. Neither has dialogue.</p></div>
+    <div id="cutscenes"></div>
+
+    <div class="section-title" id="c-making"><span class="kicker desk">Document 11</span><h2>Behind the case</h2>
+      <p>How the game was designed and built.</p></div>
+    <div class="numbers" id="numbers"></div>
+    <div class="memo-grid" style="margin-top:26px" id="making"></div>
+
+    <div class="section-title" id="c-props"><span class="kicker desk">Document 12</span><h2>The booth and the take-aways</h2>
+      <p>Printed props made from the game's own renders, for the booth and for visitors to take home.</p></div>
+    <div class="grid-3" id="props"></div>
+
+    <div class="section-title" id="c-notes"><span class="kicker desk">Document 13</span><h2>Continuity notes</h2>
+      <p>Places where the game's documents don't agree with each other. Left as they are, and listed here.</p></div>
+    <div class="sheet aged"><ul id="continuity" style="margin:0;padding-left:20px;display:grid;gap:10px"></ul></div>
+  </div>
+
+  </section>
+</main>
+
+<footer class="footer wrap" aria-label="Credits">
+  <div class="credits">
+    <div><span class="kicker desk">Designed by</span><p>Aakash Singh<br>Duwarakeswar D S<br>Protyay Mukhopadhyay<br>Maheedhar Sai K</p></div>
+    <div><span class="kicker desk">For</span><p>DES638 Human-Machine Interaction<br>First Semester, Masters in Design<br>Department of Design, IIT Kanpur</p></div>
+    <div><span class="kicker desk">Supervised by</span><p>Dr. Gowdham Prabhakar<br><span style="color:var(--on-desk-dim);font-size:14px">In-Charge of <a href="https://home.iitk.ac.in/~gowdhampg/" target="_blank" rel="noopener">HIVE Lab (Harmony, Interaction, and Versatile Exploration Lab)</a></span></p>
+      <span class="kicker desk" style="margin-top:14px">As part of the</span><p>HMI Horizon '26 Exhibition</p></div>
+    <div><span class="kicker desk">Voice credit</span><p>Oorja Joshi</p></div>
+  </div>
+  <span>The Last Login &copy; 2026 Illuminati Games. All characters, places and documents are fictional.</span>
+  <span>Peugeot 504 car model by 3d_engineer (Sketchfab), CC BY 4.0, repainted as the taxi.</span>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged picture">
+  <button type="button" id="lb-close">CLOSE &times;</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const img = (src, alt, cap) => `<img src="img/${src}.jpg" alt="${esc(alt)}" loading="lazy" data-cap="${esc(cap || alt)}">`;
+
+/* ------------------------------------------------ evidence */
+const EVIDENCE = [
+  { n: 1, id: 'poster', pub: true, title: 'Missing poster', img: 'missing_poster', where: 'Posted around Alder, July 1992. This copy annotated in January 1993.',
+    text: 'MISSING / REN SATO, AGE 16 / Date of birth: April 9, 1976. Height 5 ft 8 in. Weight 130 lbs. Hair black. Eyes brown.\nLast seen the night of July 13, 1992, at his home on Alder Street, Alder. Believed runaway. Last seen wearing a white T-shirt and blue jeans.\nAlder County Sheriff (555) 0142.\n"Ren, please come home. We love you. — Mom, Dad & Chiro"\nIn blue pen: "still missing Jan. \'93 / or call us any time 555-0174"' },
+  { n: 2, id: 'gazette', pub: true, title: 'The Alder County Gazette, January 14, 1993', img: 'gazette_p1', where: 'Front page, Vol. 71 No. 14. Printed for the booth as a full broadsheet.',
+    text: 'SEARCH CALLED OFF AFTER 6 MONTHS\n"Not a trace," deputies say; the family keeps a light on.\nBy Ellen Marsh: "Sheriff\'s deputies today called off the search for Ren Sato, the 16-year-old Alder Street boy missing since the night of July 13, after six months without a trace."\n"We are not closing the file," said Sgt. Dale Pruitt. "We are telling the family the truth: right now there is nowhere left to look."\nBy the numbers: 184 days. 40-plus square miles walked. 2 dive searches of Lake Alder. 300 volunteers a day in August. Tips from 3 states. $6,400 in the reward fund.' },
+  { n: 3, id: 'cutting', pub: false, title: 'Chiro\'s cutting', img: 'cutting', where: 'Kept folded in Chiro\'s bag for six years. She reads it on the street before she goes in.',
+    text: 'The Gazette\'s front-page story, cut out, quarter-folded and worn, with her yellow highlighter under "Ren Sato, the 16-year-old missing since the night of July 13," "no sign of forced entry and nothing was taken," and "light on in his room".' },
+  { n: 4, id: 'police', pub: true, title: 'Scene photographs, case 92-0713', img: 'police_1', where: 'Alder County Sheriff\'s Office. Sheet 1 of 5 released; the full set is in the classified file.',
+    text: 'PHOTO 01, 08:52 HRS: Front entry from porch. Door locked on arrival. No sign of forced entry.\nPHOTO 02, 08:58 HRS: Front hall from entry door. Staircase to second floor at right.' },
+  { n: 5, id: 'photo', pub: false, title: 'Family photo, Lake Alder, summer 1991', img: 'family_photo', where: 'Face down on the hall table, under the dust. Chiro wipes the glass with her eyes and points out her brother.',
+    text: 'On the back: "Sato family — Lake Alder, summer 1991." Ren riding his bike down a woodland path, Chiro on the seat behind him.\nChiro, looking at herself: "That\'s me." Looking at him: "Ren."' },
+  { n: 6, id: 'sticky', pub: false, title: 'Ren\'s sticky note', img: 'paper_sticky', where: 'Stuck to the bottom-right corner of his monitor. The first clue.',
+    text: 'In blue ballpoint: "Page 47 / of the book / Theory of / Digitization"' },
+  { n: 7, id: 'book', pub: false, title: 'Theory of Digitization, page 47', img: 'paper_book', where: 'The cream book, right-hand end of the second shelf of his bookshelf.',
+    text: '§3.4 Sampling the Continuous Signal. Underlined: "Whether such a record could ever stand in for the thing it measured is a question this chapter leaves open."\nIn the margin, Ren\'s sketch of the headset: fourteen electrodes, a lead to a box marked ADC. "like this" — "14 ch?"' },
+  { n: 8, id: 'headset', pub: false, title: 'The DOORWAY headset', img: 'headset_3d', where: 'On his desk beside the computer, where he took it off. Shown in the game in 3D, turning.',
+    text: 'A glossy black helmet, its visor still on. Green computer boards on the back and flanks, a blue modem board, fourteen colour-coded electrode leads over the crown to a sensor board, a project box and a DB-25 plug on the desk.' },
+  { n: 9, id: 'drawing', pub: false, title: 'Headset drawing, rev C', img: 'paper_drawing', where: 'Pinned to the corkboard above the desk.',
+    text: 'Graph paper, front and side views, every part labelled. Title block: "DOORWAY — headset, rev C, R. Sato 6/92". Signal chain: E1–E14 → AMP ×3 → ADC 12 bit, 256/s → UART 9600 → DB-25 → PC.\nIn red ballpoint: "to run it: 1 — switch the PC on (underlined). 2 — headset on, snug."' },
+  { n: 10, id: 'calendar', pub: false, title: 'Calendar, July 1992', img: 'paper_calendar', where: 'On his wall. Nothing written after the 13th.',
+    text: 'Days 1 to 12 crossed off in blue-black ballpoint. The 13th circled twice: "run it", underlined.' },
+  { n: 11, id: 'placard', pub: false, title: 'Name plate on his door', img: 'paper_placard', where: 'Ren\'s bedroom door, top of the stairs. A cool light leaks from under it.', text: 'REN' },
+  { n: 12, id: 'rennote', pub: false, title: 'Ren\'s note to Dad', img: 'paper_ren_note', where: 'Route B. Pinned to the pegboard over Dad\'s workbench, in the basement.',
+    text: 'Torn from a spiral pad: "Dad — / Full session tonight. / If it works, you\'re / the first to see. / Don\'t tell Mom."\nA doodle: the helmet, an arrow, a computer.' },
+  { n: 13, id: 'statement', pub: false, title: 'Witness statement, K. Sato', img: 'paper_statement', where: 'Route B. A carbon copy pinned over Dad\'s desk.',
+    text: 'Alder County Sheriff\'s Department, witness statement. K. Sato, father. July 15, 1992.\n"My son Ren was in his room on the night of July 13. In the morning he was gone. I believe he ran away." (struck through)\nIn pencil, pressed hard: "He never left the house."' },
+  { n: 14, id: 'log', pub: false, title: 'Dad\'s log', img: 'paper_log', where: 'Route B. Open on Dad\'s desk.',
+    text: '7/14/92  Typed his name. No answer.\n7/14/93  No answer.\n7/14/94  No answer.\n7/14/95  The cursor moved.\n7/14/96  No answer.\n7/14/97  No answer.\n7/14/98  The drive is dying. No answer.' },
+  { n: 15, id: 'dadnote', pub: false, title: 'Dad\'s note to Chiro', img: 'paper_dad_note', where: 'Route B. On the hall table, under the key dish, beside the family photo.',
+    text: '"Chi, / if you ever come back — / go down to the basement. / I kept everything there. / I\'m sorry I never told you. / Dad"' },
+  { n: 16, id: 'cable', pub: false, title: 'Dad\'s serial cable', img: 'b_cable', where: 'Route B. On the box marked JUNK on Dad\'s desk.',
+    text: 'A grey 9-pin null-modem cable, female at both ends, in two loose loops with a tie. On Route B it is the cable Chiro connects her laptop to Ren\'s PC with. "Dad\'s cable. He kept it for this."' },
+];
+
+function exhibitCard(e, mode) {
+  return `<article class="exhibit" id="ex-${mode}-${e.id}">
+    <div class="tagline"><span>Exhibit ${e.n}</span><span>92-0713</span></div>
+    <div class="body">
+      ${img(e.img, e.title, e.title + '. ' + e.where)}
+      <h3>${esc(e.title)}</h3>
+      <p class="found">${esc(e.where)}</p>
+      <blockquote>${esc(e.text)}</blockquote>
+    </div></article>`;
+}
+$('#public-exhibits').innerHTML = EVIDENCE.filter(e => e.pub).map(e => exhibitCard(e, 'pub')).join('');
+$('#evidence').innerHTML = EVIDENCE.map(e => exhibitCard(e, 'cls')).join('');
+
+/* ------------------------------------------------ people */
+const PEOPLE_PUBLIC = [
+  { name: 'Ren Sato', img: 'ren_portrait', role: 'The missing boy', rows: [['Born', 'April 9, 1976'], ['In 1992', '16, a junior at Alder High'], ['Description', '5 ft 8, 130 lbs, black hair, brown eyes']],
+    text: 'Quiet and polite, his teachers said; he stayed after class to help with the school\'s computers and talked mostly about his projects. "He was always building something."' },
+  { name: 'Chiro Sato', mug: 'cs_tears', role: 'His sister. The player.', rows: [['In 1992', '12, at Alder Elementary'], ['In 1999', '19'], ['Called', '"Chi" by her father']],
+    text: 'She was twelve when Ren disappeared. Seven years later she comes back to the house alone, with a torch, her laptop in a leather bag and the newspaper cutting she has kept all this time.' },
+  { name: 'K. Sato', role: 'Their father', rows: [['Business', 'Sato Computer Service, from home, since 1984'], ['Phone', '(555) 0174']],
+    text: '"Repairs, upgrades, lost files recovered. Fast, honest service." He declined to talk to the Gazette. The family left a light on in Ren\'s room every night.' },
+  { name: 'Mrs. Sato', role: 'Their mother', rows: [['On file', 'Signs the poster "Mom"']], text: 'Nothing else in the record.' },
+];
+const PEOPLE_CLASSIFIED = [
+  { ...PEOPLE_PUBLIC[0], text: 'Self-taught engineer. Built DOORWAY, a fourteen-channel brain–computer headset, from a helmet and boards from his father\'s workshop, and ran its first full session on the night of July 13, 1992. He is still inside his PC seven years later, and thinks only hours have passed. In the talk he types; he is never heard.' },
+  { ...PEOPLE_PUBLIC[1], text: 'The player. Her inner voice, recorded, runs over the conversation: "It can\'t be him." "A few hours. I counted every day of it." "Not again. I\'m not losing him twice." She brings him out of the dying machine onto her own laptop.' },
+  { ...PEOPLE_PUBLIC[2], text: 'He knew. His statement says Ren ran away; his pencil says "He never left the house." For six years he typed Ren\'s name on July 14 and logged the answer. He kept the cable that could move his son, and on Route B leaves Chiro a note: "go down to the basement. I kept everything there."' },
+  { name: 'Others in the record', role: 'Alder, 1992–93', rows: [['Sgt. Dale Pruitt', 'led the search'], ['Dep. M. Okafor #208', 'scene photographer'], ['Ellen Marsh', 'Gazette staff writer'], ['Marjorie Tull', 'neighbour across the street'], ['Tom Kessler', 'Ren\'s science teacher'], ['Rev. Paul Sorensen', 'First Methodist Church']], text: '' },
+];
+function dossier(p) {
+  const mug = p.img ? img(p.img, p.name, p.name) : p.mug ? img(p.mug, p.name, p.name + ', 1999. From the closing motion comic.') : `<span>NO PHOTO<br>ON FILE</span>`;
+  return `<div class="sheet dossier"><div class="mug">${mug}</div><div style="display:grid;gap:8px">
+    <span class="kicker">${esc(p.role)}</span><h3>${esc(p.name)}</h3>
+    <dl class="form-grid">${p.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+    ${p.text ? `<p>${esc(p.text)}</p>` : ''}</div></div>`;
+}
+$('#public-people').innerHTML = PEOPLE_PUBLIC.map(dossier).join('');
+$('#classified-people').innerHTML = PEOPLE_CLASSIFIED.map(dossier).join('');
+
+/* ------------------------------------------------ public house gallery */
+$('#public-house').innerHTML = [
+  ['street', 'Alder Street at dusk'], ['arrival', 'The front walk. The yard has gone to seed.'], ['front_door', 'The front door. No key, no lock.'],
+  ['stairs', 'The hall and the stairs, by torchlight'], ['landing_light', 'At the top of the stairs, a light under his door'], ['title', 'The title, as it appears on the booth\'s CRT'],
+].map(([s, c], i) => `<figure class="photo ${i % 2 ? 'tilt-r' : 'tilt-l'}">${img(s, c)}<figcaption>${esc(c)}</figcaption></figure>`).join('');
+
+/* ------------------------------------------------ timeline */
+const TIMELINE = [
+  ['Apr 9, 1976', 'Ren Sato is born.'],
+  ['1984', 'K. Sato opens Sato Computer Service at home on Alder Street.'],
+  ['Summer 1991', 'Lake Alder. Ren on his bike, Chiro on the seat behind: the family photo.'],
+  ['June 1992', 'Ren draws DOORWAY, headset rev C.'],
+  ['Jul 1–12, 1992', 'Crossed off on his calendar, one by one.'],
+  ['Jul 13, 1992', 'Circled twice: "run it". He leaves Dad a note: "Full session tonight." Last seen by his family that evening.', true],
+  ['Jul 14, 08:52', 'Deputies at the house. Door locked, no sign of forced entry. Ten scene photographs. He is reported missing.'],
+  ['Jul 15, 1992', 'Dad\'s witness statement: "I believe he ran away."'],
+  ['Jul–Oct 1992', 'The search: 40 square miles walked, up to 300 volunteers a day in August, Lake Alder dived in July and October.'],
+  ['Sep 1992', 'Blue ribbons on the high-school fence.'],
+  ['Jan 14, 1993', 'The Gazette: "Search Called Off After 6 Months". 184 days. The family keeps his light on.', true],
+  ['Jul 14, 1993–98', 'Every year, Dad types his name. No answer.'],
+  ['Jul 14, 1995', '"The cursor moved."'],
+  ['Jul 14, 1998', '"The drive is dying."'],
+  ['1999', 'Chiro, 19, comes home at dusk in the rain. The Last Login.', true],
+];
+$('#timeline').innerHTML = TIMELINE.map(([d, t, k]) => `<div class="row${k ? ' key' : ''}"><time>${esc(d)}</time><p>${esc(t)}</p></div>`).join('');
+
+/* ------------------------------------------------ scenes */
+const SCENES = [
+  ['The street', 'taxi', 'She gets out of a cab on Alder Street. The door thunks shut; the cab pulls away into the rain. The sun is about to set; every window of the house is dark.'],
+  ['The cutting', 'cutting_held', 'From her bag, the Gazette cutting she has kept for six years. It opens in her hands, raindrops soak into it, and it folds away.'],
+  ['**Open the door**', 'front_door', 'Up the walk, past the long grass. No key and no lock: she pushes the front door open on the dark hall and clicks her torch on.'],
+  ['**Find the fuse box**', 'fuse_box', 'A green enamel box on the hall wall, CAUTION on its door. Inside, an old fuse lies out of its holder.'],
+  ['**The fuse box puzzle**', 'fuse_puzzle', 'Rest your eyes on the fuse to push it home, then throw a knife switch for each room. The power comes back with a stutter and a buzz.'],
+  ['**Pick up the photo**', 'photo_dusty', 'Face down on the hall table. Its glass is dusty; it clears wherever her eyes pass. "Point out your brother."'],
+  ['Ren.', 'photo_ren', 'Resting on him, only he stays in focus. She puts it back face down.'],
+  ['The stairs', 'stairs', 'She turns to the stairs. The lights flicker around her as she climbs toward the light left on at the top.'],
+  ['**Open Ren\'s door**', 'landing_light', 'His name on the door, and a cool phosphor light under it. She steps back to take in the doorway, then goes in.'],
+  ['**The clues**', 'sticky_desk', 'One thing at a time catches the light. His sticky note on the monitor: page 47 of Theory of Digitization.'],
+  ['**Find page 47**', 'book_viewer', 'The cream book on his shelf. Page 47, and his sketch of the headset in the margin.'],
+  ['**The headset**', 'headset_3d', 'On his desk, where he took it off seven years ago. It turns in her hands.'],
+  ['**The drawing**', 'drawing_board', 'On the corkboard, DOORWAY rev C, and his note: "to run it: 1 — switch the PC on."'],
+  ['**Turn on Ren\'s computer**', 'boot', 'She sits in his chair the way a person sits, sets her bag down and pulls herself in. The tube warms up: BIOS, memory, LOADING DOORWAY.'],
+  ['The blackout', 'talk', 'The house\'s lights stutter and die. Only the screen is left. The cursor blinks, and Ren types: "Who is this?"'],
+  ['**What to say**', 'talk', 'She leans in. They talk; twice the player picks her reply by resting their eyes on it. Her thoughts run over the screen in her own voice.'],
+  ['The machine is dying', 'failing', 'A hum bar rolls up the tube. The drive clicks and retries; the picture sags in a brownout; something arcs inside; a thread of smoke. READ FAULT ON DRIVE C.'],
+  ['**Open your bag**', 'bag', 'In the dark she clicks the torch back on, finds her bag and takes out her laptop by hand.'],
+  ['**Connect it**', 'cable_panel', 'The laptop\'s back panel, close up. Take the cable\'s plug with your eyes and find the only port it fits: serial, nine pins.'],
+  ['**Copy**', 'copying', 'DOORWAY finds the laptop on COM1. Ren\'s files, C:\\DOORWAY. Copy. Pages fly from "Ren" to "Laptop".'],
+  ['Copy successful.', 'copied', 'The old PC eases off. Its smoke thins.'],
+  ['Always with you', 'laptop_message', 'She turns to her laptop. Its screen wakes on his folder, and Ren types: "I am here Chiro, always with you." The picture fades to black; the closing comic plays.'],
+];
+$('#scenes').innerHTML = SCENES.map(([t, s, p], i) => {
+  const task = t.startsWith('**');
+  const title = t.replace(/\*\*/g, '');
+  return `<div class="scene"><figure class="photo ${i % 2 ? 'tilt-r' : 'tilt-l'}">${img(s, title)}</figure>
+    <div class="text"><span class="beat">${String(i + 1).padStart(2, '0')} &middot; ${task ? 'The player\'s turn' : 'Plays out'}</span>
+    <h3>${task ? '<b>' + esc(title) + '</b>' : esc(title)}</h3><p>${esc(p)}</p></div></div>`;
+}).join('');
+
+/* ------------------------------------------------ transcript */
+const T = [
+  ['sys', 'BIOS V1.02  (C) 1990'], ['sys', 'MEMORY TEST   ...   EXTENDED 3072K OK'], ['sys', 'DRIVE C:   120 MB'], ['gap'],
+  ['sys', 'C:\\>DOORWAY'], ['sys', 'LOADING DOORWAY . . . . . . . . . .'], ['gap'],
+  ['sys', 'DOORWAY  V2.0'], ['sys', '(C) 1992  R. SATO'], ['sys', 'CHANNELS   14'], ['sys', 'LINK       OPEN'], ['gap'],
+  ['ren', 'Who is this?'],
+  ['thought', 'It can\'t be him.'], ['chiro', 'Ren? It\'s Chiro. Where are you?'],
+  ['ren', 'I\'m not sure. I was testing my headset. Is it still Sunday?'],
+  ['thought', 'He doesn\'t know. How can he not know?'], ['chiro', 'No, Ren. It\'s 1999.'],
+  ['ren', 'That\'s not funny. It\'s only been a few hours.'],
+  ['thought', 'A few hours. I counted every day of it.'],
+  ['choice', 'You\'ve been gone for seven years.', 'Ren, I was twelve. I\'m nineteen now.'],
+  ['ren', 'Seven years? Chiro, I\'m sorry. What happened to me?'],
+  ['thought', 'That\'s what they all asked me.'],
+  ['choice', 'You tell me. What do you remember?', 'Nobody knows. They stopped looking.'],
+  ['ren', 'I put on the headset... and the computer pulled me in.'], ['gap'],
+  ['fault', 'READ FAULT ON DRIVE C'], ['fault', 'RETRYING...'], ['gap'],
+  ['ren', 'Chiro, the machine\'s dying.'],
+  ['thought', 'Not again. I\'m not losing him twice.'], ['chiro', 'Can you get out?'],
+  ['ren', 'I don\'t know how. But I could move. Another machine?'],
+  ['chiro', 'Yeah, I know what to do.'],
+  ['ui'],
+  ['laptop'],
+];
+$('#transcript').innerHTML = T.map(l => {
+  switch (l[0]) {
+    case 'gap': return '<div class="gap"></div>';
+    case 'thought': return `<div class="thought">${esc(l[1])}</div>`;
+    case 'choice': return `<div class="choice"><small>CHIRO: the player chooses</small><span>A &nbsp;${esc(l[1])}</span><span>B &nbsp;${esc(l[2])}</span></div>`;
+    case 'ui': return `<div class="ui"><div class="title">DOORWAY</div><div>Laptop found on COM1.<br>Ren's files: C:\\DOORWAY<br>Copy them to the laptop?</div><div><span class="bar">COPY</span></div>
+      <div class="title">Transfer Files...</div><div>Destination: LAPTOP:\\REN &middot; 100% Copying...</div><div><b>Copy successful.</b> &nbsp;<span class="bar">OK</span></div></div>`;
+    case 'laptop': return `<div class="sys ln">— on Chiro's laptop —</div><div class="sys ln">C:\\>DIR REN</div><div class="sys ln"> REN        &lt;DIR&gt;</div><div class="sys ln"> 1 DIR, 14 FILES</div><div class="gap"></div><div class="ln ren">I am here Chiro, always with you</div>`;
+    default: return `<div class="ln ${l[0]}">${esc(l[1])}</div>`;
+  }
+}).join('');
+
+/* ------------------------------------------------ police sheets */
+const POLICE = [
+  [1, 'PHOTO 01, 08:52: Front entry from porch. Door locked on arrival. No sign of forced entry. PHOTO 02, 08:58: Front hall from entry door.'],
+  [2, 'PHOTO 03, 09:06: Second floor landing. Door to subject\'s bedroom, closed as found. PHOTO 04, 09:09: Subject\'s bedroom from doorway. Room light on per family.'],
+  [3, 'PHOTO 05, 09:14: Subject\'s desk. Monitor powered on, no picture. PHOTO 06, 09:16: Handwritten note on monitor bezel: "Page 47 of the book Theory of Digitization".'],
+  [4, 'PHOTO 07, 09:19: Helmet fitted with circuit boards and wiring, on desk. PHOTO 08, 09:23: Corkboard. Drawing of the helmet, "DOORWAY - headset, rev C".'],
+  [5, 'PHOTO 09, 09:27: Wall calendar, July 1992. Days 1-12 crossed out. 13th circled: "run it". PHOTO 10, 09:31: Bookshelf. Copy of "Theory of Digitization".'],
+];
+$('#police').innerHTML = POLICE.map(([n, c]) => `<figure class="photo">${img('police_' + n, 'Scene photographs, sheet ' + n + ' of 5', 'Sheet ' + n + ' of 5. ' + c)}<figcaption><b>SHEET ${n} OF 5</b><br>${esc(c)}</figcaption></figure>`).join('');
+
+/* ------------------------------------------------ route B */
+$('#routeb').innerHTML = `<div class="grid-2">
+  <div class="prose">
+    <p><b>Where it splits.</b> In the hall, beside the family photo, lies a note from Dad. Read it and the game asks <i>"Where now?"</i>: <b>Ren's room</b>, up to the light he left on, or <b>the basement</b>, down to what Dad kept. Chiro thinks: <i>"The basement. What did you keep, Dad?"</i></p>
+    <p><b>Down to the workshop.</b> The back hall, the basement door, the stairs down. <i>"Nobody came down here but Dad and Ren."</i></p>
+    <p><b>Four finds.</b> Ren's note on the pegboard (<i>"He told Dad. Not me."</i>). Dad's statement (<i>"Dad knew."</i>). His log (<i>"Still July 13... for Ren?"</i>). And the grey serial cable on the JUNK box (<i>"Maybe this will come in useful. Ren's room next."</i>).</p>
+    <p><b>Back up, in one walk</b>, all the way to Ren's door, where both routes meet. On Route B, Chiro connects her laptop with Dad's cable: <i>"Dad's cable. He kept it for this."</i></p>
+    <p class="kicker">Status: built and playable. Off for the exhibition; one switch in the game turns it back on.</p>
+  </div>
+  <div class="grid-2">
+    <figure class="photo tilt-l">${img('dadnote_table', 'Dad\'s note on the hall table')}<figcaption>Dad's note, by the key dish</figcaption></figure>
+    <figure class="photo tilt-r">${img('route_choice', 'The route choice')}<figcaption>"Where now?"</figcaption></figure>
+    <figure class="photo tilt-r">${img('b_stairs', 'The top of the basement stairs')}<figcaption>The basement stairs</figcaption></figure>
+    <figure class="photo tilt-l">${img('workshop', 'Dad\'s workshop')}<figcaption>Dad's workshop</figcaption></figure>
+    <figure class="photo tilt-l">${img('b_rens_note', 'Ren\'s note on the pegboard')}<figcaption>Ren's note on the pegboard</figcaption></figure>
+    <figure class="photo tilt-r">${img('b_desk', 'Dad\'s desk')}<figcaption>Dad's desk: his statement and his log</figcaption></figure>
+  </div></div>`;
+
+/* ------------------------------------------------ cutscenes */
+const OPENING = [
+  ['cs_clock', '0:01', 'A flip clock: 02:30, FRI. It turns to 02:31.'],
+  ['cs_asleep', '0:09', 'A little girl asleep, animals painted on her wall.'],
+  ['cs_cat_door', '0:35', 'The cat wakes her and sits at the door. Light falls across the floor.'],
+  ['cs_eyes', '0:45', 'Her eyes, wide open.'],
+  ['cs_landing', '0:58', 'She comes out onto the landing, past the stair rail.'],
+  ['cs_doorway', '1:14', 'Down the hall, a door open on his room.'],
+  ['cs_feet', '1:25', 'Bare feet in the doorway. The cat winds between them.'],
+  ['cs_helmet', '1:28', 'The helmet: boards, wires, electrodes.'],
+  ['cs_look_back', '1:38', 'She crouches by the machine and looks back at us.'],
+  ['cs_never', '1:46', 'Black, and one line: "He never answered."'],
+];
+const CLOSING = [
+  ['cs_tears', '0:02', 'Chiro at her laptop\'s screen, crying and smiling at once.'],
+  ['cs_smile', '0:12', 'A hand on the laptop.'],
+  ['cs_after', '0:21', 'She looks down. The screen\'s light fades from her face, to black.'],
+];
+const board = (list, title, len, intro) => `<div class="sheet" style="background:#1d1a22;color:var(--on-desk);margin-top:22px">
+  <div style="display:grid;gap:6px;margin-bottom:18px"><span class="kicker desk">${esc(len)}</span><h3 style="font-size:24px">${esc(title)}</h3><p style="color:var(--on-desk-dim);max-width:68ch">${esc(intro)}</p></div>
+  <div class="board">${list.map(([s, t, c]) => `<figure>${img(s, c, t + '. ' + c)}<figcaption><b>${t}</b> &nbsp;${esc(c)}</figcaption></figure>`).join('')}</div></div>`;
+$('#cutscenes').innerHTML =
+  board(OPENING, 'Opening: "He never answered."', 'After START · 1 min 48 s', 'Plays right after the visitor presses START, before the street fades in. A night in the Sato house, years ago, told without a word until its last line.') +
+  board(CLOSING, 'Closing', 'After the last message · 28 s', 'Plays after the picture fades to black. Then the game returns to its title for the next visitor.');
+
+/* ------------------------------------------------ making-of */
+$('#numbers').innerHTML = [['8', 'minutes, one visit'], ['1 s', 'resting your eyes to choose'], ['33', 'gaze samples a second'], ['9', 'street lamps that calibrate your eyes'], ['16', 'exhibits in the house'], ['0', 'keys or buttons for the visitor']]
+  .map(([b, t]) => `<div><b>${b}</b>${esc(t)}</div>`).join('');
+const MAKING = [
+  ['The idea', ['The difference between attention a screen grabs and attention you choose to give.', 'Nothing moves unless the visitor decides where to look and holds it there.', 'The ending is about what survives: Ren is what Chiro paid attention to.']],
+  ['Playing with your eyes', ['Tobii Eye Tracker 5 through Tobii\'s own Stream Engine, smoothed by a 1-euro filter: steady on a fixation, quick in a saccade.', 'Hold your look 1 s to take, open or press. A white circle shrinks as you hold; slips under 0.25 s are forgiven.', 'Small things (the sticky note, the book) gently pull the pointer toward them.', 'Look near a screen edge to turn; corners never spin the view.', 'Anything not done in 60 s is done for the visitor, so nobody gets stuck.']],
+  ['A calibration you don\'t notice', ['Before the logos, the dark street. Nine warm lights come on one by one: street lamps, porch lights, glints in the wet road.', 'Each light is a calibration point. Look at it and it dims.', 'A fit maps the tracker to the picture; if it\'s poor, Tobii\'s guest calibration runs and the street comes back.']],
+  ['A guided walk', ['The camera walks; the visitor only looks. Every task is the visitor\'s own action and the walk waits for it.', 'Help escalates: a light spill, then a chalk arrow at the edge after 7 s, then a slow drift of the view after 12 s.', 'Camera moves are eased and tested at 60 fps for jerk; sitting down at the desk is one motion, not seven.']],
+  ['A warm house in a cold rain', ['A painterly gouache look: a Kuwahara brush filter, red-brown shadows that are never black, banded lamp pools.', 'Dusk in moderate rain outside; inside, the house in the dark until the fuse box.', 'Papers and clues are kept crisp so they read; Ren\'s room is lit a little brighter than the rest.']],
+  ['Built from code', ['The house started as an exterior-only architectural model. Every floor, wall, stair, piece of furniture and prop inside is generated by code.', 'Prints, notes and the newspaper are drawn in code too: Ren\'s ballpoint wobbles and tapers.', 'The scene is rebuilt, never hand-edited; play-mode tests walk the whole visit.']],
+  ['Sound', ['A mastered cue pack: rain outside and in, the house hum once the power is back, doors, the breaker, the wiring\'s crackle.', 'Five score moods cross-fade with the story: calm, uneasy, dark, tension, resolve.', 'Chiro\'s voice-over is recorded. Ren is never heard; he only types.']],
+  ['A believable failing PC', ['Art direction: "realistic and concerning", not a movie glitch.', 'A hum bar rolling up the tube, the drive seeking and failing, a brownout that darkens the room, an arc inside the monitor, a thread of smoke.', 'And a real DOS error: READ FAULT ON DRIVE C. RETRYING...']],
+];
+$('#making').innerHTML = MAKING.map(([t, items]) => `<div class="memo"><h3>${esc(t)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('') +
+  `<div class="memo"><h3>Specifications</h3><table class="facts">
+    <tr><th>Engine</th><td>Unity 6.6, URP</td></tr><tr><th>Input</th><td>Tobii Eye Tracker 5, gaze only</td></tr>
+    <tr><th>Booth</th><td>A 15-inch CRT at 1024 × 768 on an RTX 4070 PC</td></tr><tr><th>Visit</th><td>About 8 minutes</td></tr>
+    <tr><th>Cutscenes</th><td>Painted motion comics, 1:48 and 0:28</td></tr><tr><th>Shown</th><td>November 14, 2026</td></tr></table></div>`;
+
+/* ------------------------------------------------ props */
+$('#props').innerHTML = [
+  ['missing_poster', 'MISSING poster, A3', 'Ren\'s poster, handwritten "still missing Jan. \'93".'],
+  ['gazette_p1', 'The Gazette, A1 broadsheet', 'A full four-page newspaper for January 14, 1993.'],
+  ['police_3', 'Police photo sheets, A3', 'Five sheets, ten photographs, from the game\'s renders.'],
+  ['cal_07', 'Calendar pages, 1992', 'July to December 1992, as they hang in the house.'],
+  ['ren_door', 'Polaroids', 'Five instant prints at real size, to take home.'],
+  ['flyer', 'The flyer in the house', 'The MISSING flyer as it appears in the game.'],
+].map(([s, t, c], i) => `<figure class="photo ${i % 2 ? 'tilt-r' : 'tilt-l'}">${img(s, t, t + '. ' + c)}<figcaption><b>${esc(t)}</b><br>${esc(c)}</figcaption></figure>`).join('');
+
+/* ------------------------------------------------ continuity */
+$('#continuity').innerHTML = [
+  'Ren asks "Is it still Sunday?", but July 13, 1992 was a Monday, as the Gazette says. (He may simply be confused.)',
+  'The case number is 92-0713 on the police sheets; the early planning documents call it #0714.',
+  'The opening comic\'s clock reads FRI, and the girl in it looks younger than twelve.',
+  'Dad\'s witness statement is dated July 15; the Gazette says the family reported Ren missing on the morning of the 14th, and the scene photographs are from the 14th. Both can be true.',
+  'The Gazette says the boy was "last seen by his family at home on the evening of Monday, July 13"; the poster says "last seen the night of July 13". Both agree on the date.',
+].map(t => `<li>${esc(t)}</li>`).join('');
+
+/* ------------------------------------------------ table of contents */
+const TOC = [['c-truth', 'What happened to Ren'], ['c-timeline', 'Timeline'], ['c-people', 'Persons of interest'], ['c-visit', 'The visit, scene by scene'], ['c-transcript', 'Recovered from Ren\'s computer'], ['c-evidence', 'Evidence locker'], ['c-plans', 'House plans'], ['c-photos', 'Scene photographs'], ['c-routeb', 'Route B: What Dad knew'], ['c-cutscenes', 'The two motion comics'], ['c-making', 'Behind the case'], ['c-props', 'The booth and the take-aways'], ['c-notes', 'Continuity notes']];
+$('#toc').innerHTML = TOC.map(([id, t], i) => `<li><button type="button" data-jump="${id}"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(t)}</span></button></li>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) document.getElementById(b.dataset.jump)?.scrollIntoView({ block: 'start' }); });
+
+/* ------------------------------------------------ plans */
+// The game's room layout (Unity metres; +z toward the street, +x toward the garage). Drawn with the street at the bottom.
+const S = 62, X0 = 7.6, Z0 = -3.5, M = 14;
+const PX = x => (X0 - x) * S + M, PY = z => (z - Z0) * S + M;
+const FLOORS = {
+  basement: { label: 'Basement', rooms: [
+    { name: 'Dad\'s workshop', rects: [[-4.24, -1.05, -2.03, 3.33], [-1.05, 0, 2.5, 3.33], [-1.05, 0, -2.03, -0.55]], img: 'workshop',
+      pub: 'Dad\'s repair workshop, under the living room: a workbench and pegboard along the front wall, his desk at the back.',
+      cls: 'Route B. Ren\'s note to Dad on the pegboard; Dad\'s statement over his desk; his log open on it; the JUNK box with the serial cable.', ex: ['rennote', 'statement', 'log', 'cable'] },
+    { name: 'Laundry & storage', rects: [[0, 4.24, -2.03, 3.33], [0.1, 4.24, -3.32, -2.03]], pub: 'The furnace, the laundry and boxes nobody has opened since 1992.' } ],
+    stairs: [[-0.95, -0.05, -0.5, 2.5]],
+    markers: [[12, -2.8, 2.9, 'rennote'], [13, -2.55, -1.75, 'statement'], [14, -2.15, -1.35, 'log'], [16, -2.75, -1.25, 'cable']] },
+  ground: { label: 'Ground floor', rooms: [
+    { name: 'Front hall', rects: [[-1.25, 1.45, 2.2, 3.15], [-0.05, 1.45, -0.5, 2.2]], img: 'photo_table',
+      pub: 'The front door, the stairs up, the hall table with the family photo. Dark when she arrives: the power is off.',
+      cls: 'The fuse box on the stair-side wall by the door. The family photo, face down on the hall table; on Route B, Dad\'s note beside it.', ex: ['photo', 'dadnote'] },
+    { name: 'Living & dining room', rects: [[-4.24, -1.35, -2.03, 3.33]], pub: 'Dust sheets over the furniture, the fireplace on the chimney side.' },
+    { name: 'Den', rects: [[1.55, 4.24, -0.4, 3.33]], pub: 'Dad\'s front room on the garage side.' },
+    { name: 'Kitchen', rects: [[1.05, 4.24, -3.32, -0.5], [0.1, 1.05, -3.32, -2.03]], pub: 'At the back, with a breakfast nook and a round window. The kitchen calendar still says July 1992.' },
+    { name: 'Back hall', rects: [[-1.25, 0.95, -2.03, -0.5]], img: 'b_basement_door', pub: 'Behind the stairs: the back door and the door down to the basement.', cls: 'Route B starts here: the basement door.' } ],
+    stairs: [[-1.25, -0.05, -0.5, 2.2]], garage: [4.36, 7.4, -3.0, 3.33], porch: [-1.6, 1.6, 3.45, 4.6],
+    markers: [[4, 0, 3.3, 'police'], [5, 1.25, 2.1, 'photo'], [15, 0.95, 1.75, 'dadnote']] },
+  upper: { label: 'Upper floor', rooms: [
+    { name: 'Ren\'s room', rects: [[-3.36, -1.35, -2.98, 2.1], [-4.24, -3.36, -2.1, 2.1], [-1.35, -0.83, -2.98, -1.55], [-3.38, -2.41, 2.1, 2.73]], img: 'ren_room',
+      pub: 'Under the eaves on the chimney side, exactly as he left it in July 1992. His light is still on.',
+      cls: 'Everything the player needs is here: the sticky note on his monitor, the book on his shelf, the headset on his desk, the drawing and the calendar on his wall, and his computer.', ex: ['sticky', 'book', 'headset', 'drawing', 'calendar', 'placard'] },
+    { name: 'Landing', rects: [[-1.25, 0.75, -1.45, -0.5], [-0.05, 0.75, -0.5, 1.25]], img: 'landing_light', pub: 'The top of the stairs, and Ren\'s door with a light under it.' },
+    { name: 'Chiro\'s room', rects: [[0.85, 4.24, -0.55, 2.1], [2.41, 3.38, 2.1, 2.73]], pub: 'Her childhood room at the front, on the garage side.' },
+    { name: 'Parents\' bedroom', rects: [[0.85, 3.36, -2.98, -0.65], [3.36, 4.24, -2.1, -0.65]], pub: 'At the back, on the garage side.' },
+    { name: 'Bathroom', rects: [[-0.73, 0.75, -2.98, -1.55]], pub: 'Behind a pocket door, left a little open.' } ],
+    stairs: [[-1.25, -0.05, -0.5, 2.2]],
+    markers: [[11, -1.3, -0.62, 'placard'], [6, -3.7, -0.25, 'sticky'], [8, -3.55, 0.35, 'headset'], [9, -4.05, 0.05, 'drawing'], [10, -4.05, 0.75, 'calendar'], [7, -3.95, -1.18, 'book']] },
+};
+function planSVG(key, mode) {
+  const f = FLOORS[key];
+  const W = (X0 + 4.4) * S + 2 * M, H = (4.75 - Z0) * S + 2 * M + 28;
+  const r = (q, cls, extra = '') => `<rect x="${PX(q[1])}" y="${PY(q[2])}" width="${(q[1] - q[0]) * S}" height="${(q[3] - q[2]) * S}" class="${cls}" ${extra}/>`;
+  let s = `<svg class="plan-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.label)} plan of the Sato house">
+    <defs><pattern id="hatch-${mode}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#34477c" stroke-width="1.2" opacity=".45"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="#e9e5d6"/>`;
+  const gar = FLOORS.ground.garage, gx = PX((gar[0] + gar[1]) / 2);
+  if (f.garage) s += r(gar, '', `fill="url(#hatch-${mode})" stroke="#34477c" stroke-width="2"`) + `<text x="${gx}" y="${PY(0.2)}" text-anchor="middle" font-size="14" fill="#34477c">GARAGE</text><text x="${gx}" y="${PY(0.2) + 16}" text-anchor="middle" font-size="11" fill="#34477c">(not modelled inside)</text>`;
+  else s += r(gar, '', 'fill="none" stroke="#34477c" stroke-width="1" stroke-dasharray="3 5" opacity=".5"') + `<text x="${gx}" y="${PY(0.2)}" text-anchor="middle" font-size="11" fill="#34477c" opacity=".6">garage beside</text>`;
+  if (f.porch) s += r(f.porch, '', 'fill="none" stroke="#34477c" stroke-width="2" stroke-dasharray="6 4"') + `<text x="${PX(0)}" y="${PY(4.15)}" text-anchor="middle" font-size="12" fill="#34477c">PORCH</text>`;
+  // walls: every room rect grown by the wall thickness in ink, then the rooms in paper on top
+  for (const room of f.rooms) for (const q of room.rects) s += r([q[0] - 0.12, q[1] + 0.12, q[2] - 0.12, q[3] + 0.12], '', 'fill="#34477c"');
+  f.rooms.forEach((room, i) => {
+    s += `<g class="room" data-room="${i}" tabindex="0" role="button" aria-label="${esc(room.name)}">` + room.rects.map(q => r(q, 'fill', 'fill="#f3efe2"')).join('');
+    const big = room.rects.reduce((a, b) => (b[1] - b[0]) * (b[3] - b[2]) > (a[1] - a[0]) * (a[3] - a[2]) ? b : a);
+    s += `<text x="${PX((big[0] + big[1]) / 2)}" y="${PY((big[2] + big[3]) / 2)}" text-anchor="middle" font-size="13" fill="#34477c" pointer-events="none">${esc(room.name.toUpperCase())}</text></g>`;
+  });
+  for (const st of f.stairs || []) {
+    s += r(st, '', 'fill="#f3efe2" stroke="#34477c" stroke-width="1.5"');
+    for (let z = st[2] + 0.225; z < st[3]; z += 0.225) s += `<line x1="${PX(st[1])}" x2="${PX(st[0])}" y1="${PY(z)}" y2="${PY(z)}" stroke="#34477c" stroke-width="1" opacity=".7"/>`;
+    s += `<text x="${PX((st[0] + st[1]) / 2)}" y="${PY(st[3]) - 6}" text-anchor="middle" font-size="10" fill="#34477c">STAIRS</text>`;
+  }
+  if (mode === 'classified') for (const [n, x, z, id] of f.markers) {
+    s += `<g class="marker" data-ex="${id}" tabindex="0" role="button" aria-label="Exhibit ${n}"><circle cx="${PX(x)}" cy="${PY(z)}" r="12" fill="#a3272b" stroke="#f3efe2" stroke-width="2"/><text x="${PX(x)}" y="${PY(z) + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text></g>`;
+  }
+  s += `<text x="${PX(0)}" y="${H - 10}" text-anchor="middle" font-size="12" letter-spacing="3" fill="#34477c">&#8595; ALDER STREET</text>`;
+  s += `<g transform="translate(${W - 60} ${H - 60})"><line x1="0" y1="20" x2="0" y2="-14" stroke="#34477c" stroke-width="2"/><path d="M-6 -8 L0 -20 L6 -8 Z" fill="#34477c"/><text x="0" y="36" text-anchor="middle" font-size="11" fill="#34477c">REAR</text></g>`;
+  s += `<g transform="translate(${M + 4} ${H - 18})"><line x1="0" y1="0" x2="${S}" y2="0" stroke="#34477c" stroke-width="2"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#34477c" stroke-width="2"/><line x1="${S}" y1="-5" x2="${S}" y2="5" stroke="#34477c" stroke-width="2"/><text x="${S + 8}" y="4" font-size="11" fill="#34477c">1 m</text></g>`;
+  return s + '</svg>';
+}
+function mountPlan(el) {
+  const mode = el.dataset.plan;
+  el.innerHTML = `<div class="plan-shell"><div class="plan-paper"><div class="plan-floors" role="group" aria-label="Floor">
+    ${['basement', 'ground', 'upper'].map(k => `<button type="button" data-floor="${k}" aria-pressed="${k === 'ground'}">${FLOORS[k].label}</button>`).join('')}</div>
+    <div class="plan-scroll"></div></div><div class="room-card" aria-live="polite"></div></div>`;
+  const scroll = el.querySelector('.plan-scroll'), card = el.querySelector('.room-card');
+  let floor = 'ground';
+  const showRoom = i => {
+    const room = FLOORS[floor].rooms[i];
+    el.querySelectorAll('.room').forEach(g => g.classList.toggle('on', +g.dataset.room === i));
+    const exs = mode === 'classified' && room.ex ? room.ex.map(id => EVIDENCE.find(e => e.id === id)).filter(Boolean) : [];
+    card.innerHTML = `<span class="kicker">${esc(FLOORS[floor].label)}</span><h3>${esc(room.name)}</h3>
+      ${room.img ? img(room.img, room.name) : ''}<p>${esc(room.pub)}</p>${mode === 'classified' && room.cls ? `<p>${esc(room.cls)}</p>` : ''}
+      ${exs.length ? `<ul>${exs.map(e => `<li><button type="button" class="linky" data-ex="${e.id}">Exhibit ${e.n}: ${esc(e.title)}</button></li>`).join('')}</ul>` : ''}`;
+  };
+  const draw = () => {
+    scroll.innerHTML = planSVG(floor, mode);
+    el.querySelectorAll('[data-floor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.floor === floor));
+    const first = FLOORS[floor].rooms.findIndex(r => r.img); showRoom(first < 0 ? 0 : first);
+  };
+  el.addEventListener('click', e => {
+    const fb = e.target.closest('[data-floor]'); if (fb) { floor = fb.dataset.floor; draw(); return; }
+    const ex = e.target.closest('[data-ex]'); if (ex) { goExhibit(ex.dataset.ex); return; }
+    const rm = e.target.closest('.room'); if (rm) showRoom(+rm.dataset.room);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.room, .marker')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  draw();
+}
+function goExhibit(id) {
+  const card = document.getElementById('ex-cls-' + id); if (!card) return;
+  card.scrollIntoView({ block: 'center' });
+  card.classList.add('highlight'); setTimeout(() => card.classList.remove('highlight'), 1800);
+}
+document.querySelectorAll('[data-plan]').forEach(mountPlan);
+
+/* ------------------------------------------------ views and the seal */
+let sealed = true;
+try { sealed = localStorage.getItem('case-92-0713-seal') !== 'broken'; } catch (e) {}
+const applySeal = () => { $('#seal').hidden = !sealed; $('#classified-body').hidden = sealed; };
+applySeal();
+$('#break-seal').addEventListener('click', () => {
+  sealed = false; try { localStorage.setItem('case-92-0713-seal', 'broken'); } catch (e) {}
+  applySeal(); $('#classified-body').scrollIntoView({ block: 'start' });
+});
+const VIEWS = ['cover', 'public', 'classified'];
+function show(view, scroll = true) {
+  if (!VIEWS.includes(view)) view = 'cover';
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.dataset.view !== view);
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.view === view));
+  if (scroll) window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
+show(location.hash.slice(1), false);
+
+/* ------------------------------------------------ lightbox */
+const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCap = $('#lb-cap');
+let lastFocus = null;
+document.addEventListener('click', e => {
+  const im = e.target.closest('img[data-cap]');
+  if (!im || im.closest('#lightbox')) return;
+  lastFocus = document.activeElement;
+  lbImg.src = im.src; lbImg.alt = im.alt; lbCap.textContent = im.dataset.cap || '';
+  lb.hidden = false; $('#lb-close').focus();
+});
+const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); lastFocus?.focus?.(); };
+$('#lb-close').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+})();
+</script>

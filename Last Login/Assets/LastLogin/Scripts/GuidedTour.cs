@@ -79,6 +79,16 @@ namespace LastLogin
         /// Tasks done for the visitor this session (AutoSolve), for the operator and the tests.
         public int AutoSolved { get; private set; }
 
+        /// The developer's → and Shift+→ (user, 2026-11-15; editor, dev builds, -dev only):
+        /// → does the task that's up now, as the auto-solve would (`SkipTask`); Shift+→ runs the
+        /// game at `FastForwardScale` until the next task comes up, the visit ends or a cutscene
+        /// starts (`FastForward`), the house's sound turned down meanwhile.
+        public static float FastForwardScale = 8f;
+        public bool FastForwarding { get; private set; }
+        /// When the last → skipped a task (unscaled time), for SimHUD's note.
+        public static float SkippedAt = -10f;
+        bool skipTask;
+
         public bool Running { get; private set; }
         public string BeatName { get; private set; } = "";
         /// The walk's stride for her footsteps (Footsteps): the head bob's phase (a foot lands at
@@ -157,7 +167,7 @@ namespace LastLogin
         void Start()
         {
             // (play mode enters without a domain reload: a visit's end left half done mustn't carry over)
-            Ending = false; AudioListener.volume = 1f;
+            Ending = false; GameVolume.Apply();
             if (!player) player = FindAnyObjectByType<PlayerController>();
             if (!lights) lights = FindAnyObjectByType<HouseLights>();
             if (!inventory) inventory = FindAnyObjectByType<Inventory>();
@@ -238,7 +248,7 @@ namespace LastLogin
         {
             jump = null;
             Ending = false;
-            AudioListener.volume = 1f;   // the end of the visit fades it out
+            GameVolume.Apply();   // the end of the visit fades it out
             var scene = SceneManager.GetActiveScene();
             if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
             else SceneManager.LoadScene(scene.name);
@@ -747,13 +757,13 @@ namespace LastLogin
 
         /// The end of the visit (user, 2026-11-14: "after the last message, a slow fade to black,
         /// then back to the title after about 30 s"): the picture and the sound go down together
-        /// over `EndFadeSeconds`, the screen stays black, and `EndToTitleSeconds` after Ren's last
-        /// message the house reloads to the title (as the pause menu's RESTART) for the next visitor.
-        /// With the closing cutscene (Cutscene.Closing) the black after the fade holds it instead:
-        /// `ClosingAfterBlack` of black, the cutscene, `BlackAfterClosing` of black, the title
-        /// (EndToTitleSeconds applies only when there's no cutscene to play).
+        /// over `EndFadeSeconds`, the screen stays black; with the closing cutscene (Cutscene.Closing),
+        /// `ClosingAfterBlack` of black, the cutscene, the credits, `EndMenuAfter` of black -- then
+        /// (user, 2026-11-15) **the end screen: RESTART or EXIT** (PauseMenu.ShowEnd), no return to
+        /// the title by itself. Without the cutscene and credits (tests, -noCutscenes) the end screen
+        /// comes `EndToTitleSeconds` after Ren's last message.
         public static float EndFadeSeconds = 5f, EndToTitleSeconds = 30f;
-        public static float ClosingAfterBlack = 1.2f, BlackAfterClosing = 2.5f;
+        public static float ClosingAfterBlack = 1.2f;
         /// True from the start of the fade until the reload: no reticle, nothing to look at.
         public static bool Ending { get; private set; }
         float lastMessageAt = -1f, fadeSeconds = 2.6f;
@@ -780,14 +790,42 @@ namespace LastLogin
                 for (float t = 0; t < ClosingAfterBlack; t += Time.unscaledDeltaTime) yield return null;
                 closing.Play(false);
                 while (closing && !closing.Done) yield return null;
-                for (float t = 0; t < BlackAfterClosing; t += Time.unscaledDeltaTime) yield return null;
-                Debug.Log($"[Tour] the visit is over: back to the title ({Time.time - lastMessageAt:0.0} s after the last message, the closing cutscene played)");
-                ToTitle();
+                yield return RollCredits();
+                for (float t = 0; t < EndMenuAfter; t += Time.unscaledDeltaTime) yield return null;
+                Debug.Log($"[Tour] the visit is over ({Time.time - lastMessageAt:0.0} s after the last message, the closing cutscene played)");
+                yield return EndMenu();
                 yield break;
             }
-            while (Time.time < lastMessageAt + EndToTitleSeconds) yield return null;
-            Debug.Log($"[Tour] the visit is over: back to the title ({Time.time - lastMessageAt:0.0} s after the last message)");
-            ToTitle();
+            yield return RollCredits();
+            if (Credits.Skip || Cutscene.Skip) { while (Time.time < lastMessageAt + EndToTitleSeconds) yield return null; }   // (no credits: the black as long as before)
+            else for (float t = 0; t < EndMenuAfter; t += Time.unscaledDeltaTime) yield return null;
+            Debug.Log($"[Tour] the visit is over ({Time.time - lastMessageAt:0.0} s after the last message)");
+            yield return EndMenu();
+        }
+
+        /// A breath of black after the credits, then the end screen.
+        public static float EndMenuAfter = 1.2f;
+
+        /// Not back to the title by itself any more (user, 2026-11-15): RESTART or EXIT (PauseMenu's end
+        /// screen), waiting as long as it takes. Without the menu (none in the scene): the title.
+        IEnumerator EndMenu()
+        {
+            var menu = PauseMenu.Instance;
+            if (!menu) { ToTitle(); yield break; }
+            BeatName = "End menu";
+            menu.ShowEnd();
+            fade = fadeTarget = 0f;   // the screen's own black: the tour's fade is IMGUI and would cover its buttons
+            GameVolume.Apply();       // (silent anyway; the title's dwell tick and the next visit hear it)
+        }
+
+        /// The credits after the outro (user, 2026-11-15), on the black; off where the cutscenes are
+        /// (tests, the audio audit, -tourCapture, -noCutscenes).
+        IEnumerator RollCredits()
+        {
+            if (Cutscene.Skip || Credits.Skip) yield break;
+            BeatName = "Credits";
+            var roll = Credits.Play();
+            while (roll && !roll.Done) yield return null;
         }
 
         /// The house from the top, at the title, for the next visitor (the end of the visit, and the
@@ -795,7 +833,7 @@ namespace LastLogin
         public static void ToTitle()
         {
             Ending = false;
-            AudioListener.volume = 1f;
+            GameVolume.Apply();
             DevPause.Menu(false);
             PresetRoute = null;
             StartScreen.Skip = false;
@@ -858,6 +896,7 @@ namespace LastLogin
         IEnumerator Task(string line, Component target, System.Func<bool> done, Vector3 anchor, float leash, Vector3 cue, System.Func<Component, bool> allow = null)
         {
             if (target == null) yield break;
+            EndFastForward();   // the developer's Shift+→ runs up to here
             task = target; taskT = 0f;
             relax = false; yawLimit = 125f; pitchLimit = 40f; breathTarget = 0.25f;
             prompt = line; promptTarget = 1f;
@@ -868,8 +907,11 @@ namespace LastLogin
             // nobody is stuck in the booth: past autoSolveAfter the task is done for them (time in
             // its viewer or puzzle counts too, but opening one gives them at least 20 s inside)
             float stuck = 0f; bool wasOpen = false, solving = false;
+            skipTask = false;
             while (!done())
             {
+                if (!solving && skipTask) { solving = true; StartCoroutine(AutoSolve(target, true)); }   // the developer's →
+                skipTask = false;
                 stuck += Time.deltaTime;
                 if (Inventory.Open && !wasOpen && autoSolveAfter > 0f) stuck = Mathf.Min(stuck, autoSolveAfter - 20f);
                 wasOpen = Inventory.Open;
@@ -895,10 +937,14 @@ namespace LastLogin
         /// the door opens, the item comes up in the viewer and is kept, the puzzle solves itself
         /// (the fuse, the levers, the cable, the photo's dust and Ren), the button is pressed (the
         /// first of a choice). Whatever viewer or puzzle they have open is finished first.
-        IEnumerator AutoSolve(Component target)
+        IEnumerator AutoSolve(Component target, bool byKey = false)
         {
-            AutoSolved++;
-            Debug.Log($"[Tour] '{BeatName}' done for the visitor after {autoSolveAfter:0} s");
+            if (byKey) Debug.Log($"[Tour] '{BeatName}' skipped (→)");
+            else
+            {
+                AutoSolved++;
+                Debug.Log($"[Tour] '{BeatName}' done for the visitor after {autoSolveAfter:0} s");
+            }
             var inv = inventory;
             if (inv && Inventory.Open)
             {
@@ -994,14 +1040,9 @@ namespace LastLogin
                     yield return Hold(4f);
                 }
                 else yield return Hold(1f);
-                // 16. Ren is on her laptop: the cutscene's place (instructions P26a; TODO(MANUAL: P26b))
-                if (!cutscene) cutscene = GetComponent<CutsceneSlot>();
-                if (cutscene)
-                {
-                    BeatName = "Cutscene";
-                    player.canInteract = c => false;
-                    yield return cutscene.Play();
-                }
+                // 16. (the empty cutscene slot "after_copy" that stood here -- its labelled card,
+                // "to be made (P26b)" -- is gone: the closing cutscene at the end of the visit is the
+                // outro. User, 2026-11-15. CutsceneSlot stays on the Simulator, unused.)
             }
             else
             {
@@ -1651,12 +1692,55 @@ namespace LastLogin
             if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z) box.enabled = true;
         }
 
+        /// → : the task that's up is done (as the auto-solve does it). False if no task is up.
+        public bool SkipTask()
+        {
+            if (!Running || task == null || Ending) return false;
+            skipTask = true;
+            SkippedAt = Time.unscaledTime;
+            return true;
+        }
+
+        /// Shift+→ : on at 8x to the next task. False with a task up (→ first), or nothing left to run.
+        public bool FastForward()
+        {
+            if (!Running || task != null || Ending || StartScreen.Holding || Cutscene.Playing) return false;
+            if (FastForwarding) return true;
+            FastForwarding = true;
+            DevPause.SetScale(FastForwardScale);
+            AudioListener.volume = GameVolume.Master * 0.3f;   // eight times the footsteps and voices at once
+            Debug.Log($"[Tour] fast forward from '{BeatName}'");
+            return true;
+        }
+
+        void EndFastForward()
+        {
+            if (!FastForwarding) return;
+            FastForwarding = false;
+            DevPause.SetScale(1f);
+            if (!Ending && !Cutscene.Playing) GameVolume.Apply();   // (the end's fade and the cutscenes have the listener)
+            Debug.Log($"[Tour] fast forward stopped at '{BeatName}'");
+        }
+
+        void DevSkipKeys()
+        {
+            if (FastForwarding && (!Running || task != null || Ending || Cutscene.Playing || Credits.Playing)) EndFastForward();
+            var kb = Keyboard.current;
+            if (kb == null || !DevPause.Allowed || !kb.rightArrowKey.wasPressedThisFrame) return;
+            if (PauseMenu.IsOpen || StartScreen.Holding) return;
+            if (kb.shiftKey.isPressed) { if (FastForwarding) EndFastForward(); else FastForward(); }   // again: back to normal speed
+            else SkipTask();
+        }
+
+        void OnDestroy() { if (FastForwarding) { FastForwarding = false; DevPause.SetScale(1f); } }   // a reload mid-way
+
         void LateUpdate()
         {
             ResolidChair();
             CarryBag();
             if (DevPause.Paused) return;   // no panning, no skipping
             if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame && Running) Stop();
+            DevSkipKeys();
             float dt = Time.deltaTime;
             fade = Mathf.MoveTowards(fade, fadeTarget, dt / fadeSeconds);
             if (endPromptUntil > 0f && Time.time > endPromptUntil) { promptTarget = 0f; endPromptUntil = 0f; }

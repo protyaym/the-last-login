@@ -49,9 +49,24 @@ namespace LastLogin.Build
             EditorApplication.playModeStateChanged += Changed;
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
-            // a window left from a recompile in play mode (statics lost): close it
+            // a window left from a recompile in play mode (statics lost), or put back by the layout: close it
             EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode) CloseStrays(); };
+            // Quitting the editor while the game plays fullscreen saved the borderless view into the
+            // layout, and the next start put it back over the whole monitor as a plain "Game" window,
+            // no menus (user, 2026-11-15: "first time it is opening in full screen"; reproduced by
+            // FullscreenQuitCheck). So: out of fullscreen before the layout is saved on quitting...
+            EditorApplication.wantsToQuit -= BeforeQuit;
+            EditorApplication.wantsToQuit += BeforeQuit;
+            EditorApplication.quitting -= Leave;
+            EditorApplication.quitting += Leave;
+            startedAt = EditorApplication.timeSinceStartup;
         }
+
+        static bool BeforeQuit() { Leave(); return true; }
+
+        // ... and for an older layout that has one: the first seconds after a start look for it again
+        // (the layout may load after the first delayCall)
+        static double startedAt, lastStrayCheck;
 
         [MenuItem(MenuPath, false, 3000)]
         static void Toggle()
@@ -101,6 +116,12 @@ namespace LastLogin.Build
         /// between its updates), and only while one of the editor's windows is in front.
         static void Tick()
         {
+            double now = EditorApplication.timeSinceStartup;
+            if (!EditorApplication.isPlayingOrWillChangePlaymode && now - startedAt < 20 && now - lastStrayCheck > 1)
+            {
+                lastStrayCheck = now;
+                CloseStrays();
+            }
             if (!EditorApplication.isPlaying || skipThisPlay) { f11Down = false; return; }
             short s = Win32.GetAsyncKeyState(0x7A);   // VK_F11: bit 15 down now, bit 0 pressed since the last call
             bool held = (s & 0x8000) != 0, pressed = held || (s & 1) != 0;
@@ -198,11 +219,31 @@ namespace LastLogin.Build
             foreach (var o in Resources.FindObjectsOfTypeAll(gvType))
             {
                 if (!(o is EditorWindow w) || w == view) continue;
-                if (w.titleContent != null && w.titleContent.text == ViewTitle) { try { w.Close(); } catch (Exception) { } }
-                else if (restore >= 0 && w != docked && Get(w, "targetDisplay") is int d && d == EmptyDisplay)
-                    try { Set(w, "targetDisplay", restore); w.Repaint(); } catch (Exception) { }
+                // ours: by its title, or -- put back by a saved layout, its title and toolbar reset to a
+                // plain Game view's -- a Game view in a popup (the editor docks or floats its own)
+                if ((w.titleContent != null && w.titleContent.text == ViewTitle) || InPopup(w))
+                {
+                    Debug.Log("[Fullscreen] closed a fullscreen Game view left over from an earlier session");
+                    try { w.Close(); } catch (Exception) { }
+                }
+                // a docked view left on the empty display (nothing else ever uses Display 8): back to its own
+                else if (view == null && w != docked && Get(w, "targetDisplay") is int d && d == EmptyDisplay)
+                    try { Set(w, "targetDisplay", restore >= 0 ? restore : 0); w.Repaint(); Debug.Log("[Fullscreen] the Game view is back on Display 1"); } catch (Exception) { }
             }
             if (view == null) EditorPrefs.DeleteKey(DisplayPref);
+        }
+
+        /// The window's container is a popup (ShowMode.PopupMenu): how ShowPopup makes ours.
+        public static bool InPopup(EditorWindow w)
+        {
+            try
+            {
+                var host = typeof(EditorWindow).GetField("m_Parent", Any)?.GetValue(w);
+                var container = host?.GetType().GetProperty("window", Any)?.GetValue(host);
+                var mode = container?.GetType().GetProperty("showMode", Any)?.GetValue(container);
+                return mode != null && mode.ToString() == "PopupMenu";
+            }
+            catch (Exception) { return false; }
         }
 
         static EditorWindow MainView(Type gvType)
