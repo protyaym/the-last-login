@@ -198,7 +198,7 @@ namespace LastLogin
             if (!playing || Stage != "playing" || vp.time < 0.4) return;   // (not the press that started it)
             var kb = Keyboard.current; var ms = Mouse.current;
             bool pressed = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                           || (ms != null && ms.leftButton.wasPressedThisFrame);
+                           || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey;
             if (pressed) skip = true;
         }
 

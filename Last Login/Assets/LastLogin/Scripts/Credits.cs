@@ -76,7 +76,7 @@ namespace LastLogin
             if (done || skip) return;
             var kb = Keyboard.current; var ms = Mouse.current;
             if ((kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                || (ms != null && ms.leftButton.wasPressedThisFrame)) skip = true;   // (the operator; a visitor just watches)
+                || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey) skip = true;   // (the operator; a visitor just watches)
         }
 
         void Styles()

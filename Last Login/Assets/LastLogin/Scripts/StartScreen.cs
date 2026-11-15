@@ -263,7 +263,7 @@ namespace LastLogin
             var buttons = ChoosingRoute ? new[] { routeA, routeB } : new[] { start };
             if (kb != null)
             {
-                if (!ChoosingRoute && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) { Begin(); return; }
+                if (!ChoosingRoute && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || DevPause.NextKey)) { Begin(); return; }
                 if (ChoosingRoute && (kb.aKey.wasPressedThisFrame || kb.digit1Key.wasPressedThisFrame)) { ChooseRoute("A"); return; }
                 if (ChoosingRoute && (kb.bKey.wasPressedThisFrame || kb.digit2Key.wasPressedThisFrame)) { ChooseRoute("B"); return; }
             }

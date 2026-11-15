@@ -221,7 +221,21 @@ in black on its own, so the game adds no fades round them.
 Editor, dev builds and `-dev` only (`DevPause.Allowed`, like L); not on the title, the pause menu or while frozen.
 - **→ (right arrow)**: the task that's up now is done at once, exactly as the 60 s auto-solve does it
   (`GuidedTour.SkipTask` -> `AutoSolve(target, byKey: true)`; not counted in `AutoSolved`; console
-  `[Tour] '<beat>' skipped (→)`). An open viewer or puzzle is finished.
+  `[Tour] '<beat>' skipped (→)`). An open viewer or puzzle is finished. **With no task up it
+  fast-forwards to the next one**, and on the logos, START, the cutscenes and the credits it's the
+  operator's Enter (`DevPause.NextKey`) -- user, 2026-11-15: pressed on the street it did nothing.
+  Check `Editor/DevKeysCheck.cs` (`-executeMethod LastLogin.Build.DevKeysCheck.Run [-fromLaptop]`: Play,
+  then only a real → every 1.5 s, logging where the game is, to the end screen) ->
+  `Snapshots/dev_keys_check.txt`; first run: logos to the end screen in 118 presses. It sends keys to
+  the window in front: hands off, and kill its Unity if its command is stopped.
+- **1-7 jump to a scene** (replacing the room keys 1-0 and Shift+digit teleports; 8, 9, 0 do nothing):
+  `GuidedTour.SceneKeys` -> `JumpToScene(Checkpoint)`, a fresh house with every stage before done, no
+  title: 1 Street (out of the cab), 2 Hall (into the house, the fuse box task), 3 Basement (Route B from
+  the hall table, no note or choice; new checkpoint), 4 Landing (Ren's door), 5 Computer (his clues
+  skipped, seated, "Turn on Ren's computer"; new), 6 Laptop (as L: her bag, then the laptop), 7 Credits
+  (on black, then the end screen; new). Checkpoint order: Street, Hall, Basement, Landing, RensRoom,
+  Computer, Laptop, Credits (`Reach` uses >=). `JumpTo(zone)` stays for the tests. Help box (H) lists
+  them. Test `SceneKeysJumpToEachScene`.
 - **Shift+→**: fast forward -- the game at `GuidedTour.FastForwardScale` (8x) until the next task comes up,
   the visit ends or a cutscene / the credits start; Shift+→ again stops it. Not taken while a task is up
   (→ first). The listener at 30 % of `GameVolume.Master` meanwhile. `DevPause.SetScale` keeps the speed

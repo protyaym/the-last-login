@@ -38,7 +38,16 @@ namespace LastLogin
         /// it done (the hall at the fuse box, the landing at Ren's door, Ren's room at his clues).
         /// Laptop: the end at his desk -- the clues, his PC on, the talk over, the power failed, she
         /// in his chair: her bag next (the developer's L, JumpToLaptop).
-        public enum Checkpoint { Street, Hall, Landing, RensRoom, Laptop }
+        /// Where a jump (the developer's 1-7, L, the tests) picks the chapter up, in the walk's order.
+        /// Basement: Route B from the hall table; Computer: in his chair at "Turn on Ren's computer";
+        /// Credits: straight to the credits and the end screen.
+        public enum Checkpoint { Street, Hall, Basement, Landing, RensRoom, Computer, Laptop, Credits }
+
+        /// The developer's number keys (user, 2026-11-15; SimHUD, replacing the room keys): 1 the street
+        /// by the cab, 2 into the house (the fuse box), 3 the basement, 4 Ren's door, 5 his computer,
+        /// 6 her laptop, 7 the credits.
+        public static readonly Checkpoint[] SceneKeys =
+            { Checkpoint.Street, Checkpoint.Hall, Checkpoint.Basement, Checkpoint.Landing, Checkpoint.Computer, Checkpoint.Laptop, Checkpoint.Credits };
 
         public PlayerController player;
         public Door frontDoor, renDoor;
@@ -80,9 +89,11 @@ namespace LastLogin
         public int AutoSolved { get; private set; }
 
         /// The developer's → and Shift+→ (user, 2026-11-15; editor, dev builds, -dev only):
-        /// → does the task that's up now, as the auto-solve would (`SkipTask`); Shift+→ runs the
-        /// game at `FastForwardScale` until the next task comes up, the visit ends or a cutscene
-        /// starts (`FastForward`), the house's sound turned down meanwhile.
+        /// → does the task that's up now, as the auto-solve would (`SkipTask`) -- with none up it
+        /// fast-forwards to the next one; on the logos, the title, the cutscenes and the credits it's
+        /// the operator's Enter (`DevPause.NextKey`). Shift+→ runs the game at `FastForwardScale` until
+        /// the next task comes up, the visit ends or a cutscene starts (`FastForward`), the house's
+        /// sound turned down meanwhile; again, back to normal speed.
         public static float FastForwardScale = 8f;
         public bool FastForwarding { get; private set; }
         /// When the last → skipped a task (unscaled time), for SimHUD's note.
@@ -254,9 +265,15 @@ namespace LastLogin
             else SceneManager.LoadScene(scene.name);
         }
 
-        public static void JumpToLaptop()
+        public static void JumpToLaptop() => JumpToScene(Checkpoint.Laptop);
+
+        /// A fresh house, the chapter picked up at `to` (every stage before it done), no title.
+        public static void JumpToScene(Checkpoint to)
         {
-            jump = (Checkpoint.Laptop, Vector3.zero, 0f);
+            jump = (to, Vector3.zero, 0f);
+            Ending = false;
+            GameVolume.Apply();   // (the end fades the sound out)
+            Debug.Log($"[Tour] jump to {to}");
             var scene = SceneManager.GetActiveScene();
             if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
             else SceneManager.LoadScene(scene.name);
@@ -283,7 +300,7 @@ namespace LastLogin
                 if (lights) lights.SetTorch(true);
                 LetCloseDoor(true);   // she's in
             }
-            if (to >= Checkpoint.Landing)
+            if (to >= Checkpoint.Basement)
             {
                 // the hall: the fuse box fixed, the power on, the door eased ajar, the torch off,
                 // the family photo looked at
@@ -293,13 +310,9 @@ namespace LastLogin
                 if (familyPhoto && familyPhoto.TryGetComponent<FramedPhoto>(out var photo)) photo.answered = true;
             }
             if (to >= Checkpoint.RensRoom && renDoor) renDoor.SetOpen(1f);   // the landing: Ren's door
-            if (to >= Checkpoint.Laptop)
+            if (to >= Checkpoint.Computer)
             {
-                // his room: his PC on, the talk over on its screen, the power failed (only the CRT),
-                // she in his chair pulled in to the desk, her bag set down beside it
-                if (computer && !computer.On) computer.Use();
-                if (lights) { lights.SetLights(false); lights.blackout = true; lights.Apply(); }
-                if (terminal) { terminal.ShowTalkEnd(); terminal.OnlyLight(); terminal.ShowFailing(computer); }
+                // his clues seen: she in his chair pulled in to the desk, her bag set down beside it
                 if (chair)
                 {
                     chair.SetPositionAndRotation(new Vector3(-3.24f, chair.position.y, 0.03f), Quaternion.Euler(0f, -90f, 0f));
@@ -307,6 +320,13 @@ namespace LastLogin
                 }
                 if (bag) PutBagDown();
                 if (player) player.seated = 1f;
+            }
+            if (to >= Checkpoint.Laptop)
+            {
+                // his PC on, the talk over on its screen, the power failed (only the CRT)
+                if (computer && !computer.On) computer.Use();
+                if (lights) { lights.SetLights(false); lights.blackout = true; lights.Apply(); }
+                if (terminal) { terminal.ShowTalkEnd(); terminal.OnlyLight(); terminal.ShowFailing(computer); }
             }
         }
 
@@ -371,12 +391,20 @@ namespace LastLogin
             SetUpChapter();
             var spot = Pose("tour_3b_fuse_box_spot");
             var room = Pose("tour_7_rens_room");
+            if (from == Checkpoint.Credits)
+            {
+                // the developer's 7: the credits on black, then the end screen
+                Finish(null);
+                StartCoroutine(CreditsOnly());
+                yield break;
+            }
             if (from != Checkpoint.Street)
             {
-                // a room key: the stages before it done, standing where its first beat starts
+                // a jump: the stages before it done, standing where its first beat starts
                 Reach(from);
-                var at = from == Checkpoint.Hall ? spot : from == Checkpoint.Landing ? Pose("tour_5_landing") : room;
-                if (from == Checkpoint.Laptop)
+                var at = from == Checkpoint.Hall ? spot : from == Checkpoint.Basement ? Pose("tour_4_family_photo")
+                       : from == Checkpoint.Landing ? Pose("tour_5_landing") : room;
+                if (from >= Checkpoint.Computer)
                 {
                     // in his chair, pulled in, looking at his screen
                     var feet = new Vector3(-3.24f, room.feet.y, 0.03f);
@@ -595,6 +623,15 @@ namespace LastLogin
                 }
             }
 
+            if (from == Checkpoint.Basement)
+            {
+                // the developer's 3: Route B from the hall table -- down to Dad's workshop and back up
+                // to Ren's door in one walk (no note, no choice)
+                Route = "B"; RouteReason = "jump to the basement";
+                Debug.Log("[Tour] route B (jump to the basement)");
+                yield return RouteB();
+            }
+
             if (from <= Checkpoint.Landing)
             {
                 // 5. The landing: open Ren's door (its light leaks onto the floor)
@@ -629,37 +666,43 @@ namespace LastLogin
             // 7. Ren's room, from the user's spot by his desk: the clues one at a time, each the
             //    only thing that shines -- his note (page 47, Theory of Digitization), the book
             //    on his shelf (a sketch of a headset over the page), the headset on the desk
-            BeatName = "Ren's room";
-            var uneasy = StartCoroutine(RoomUnease());
-            yield return Hold(1.2f);
-            yield return Clue("Ren's note", "Read Ren's note", renNote, room.feet);
-            yield return Clue("The book", "Find page 47", book, room.feet);
-            yield return Clue("Headset", "Pick up the headset", headset, room.feet);
-            // 8. She puts it together: her eyes go up to the drawing pinned over the desk
-            if (drawing && drawing.gameObject.activeInHierarchy)
+            if (from < Checkpoint.Computer)   // (the developer's 5: his clues seen, she's in his chair)
             {
-                BeatName = "Drawing";
-                yield return Hold(0.6f);
-                yield return LookAt(PointOf(drawing), 1.6f, 0.6f);
-                yield return Clue("Drawing", "Find the drawing on the notice board", drawing, room.feet);
+                BeatName = "Ren's room";
+                var uneasy = StartCoroutine(RoomUnease());
+                yield return Hold(1.2f);
+                yield return Clue("Ren's note", "Read Ren's note", renNote, room.feet);
+                yield return Clue("The book", "Find page 47", book, room.feet);
+                yield return Clue("Headset", "Pick up the headset", headset, room.feet);
+                // 8. She puts it together: her eyes go up to the drawing pinned over the desk
+                if (drawing && drawing.gameObject.activeInHierarchy)
+                {
+                    BeatName = "Drawing";
+                    yield return Hold(0.6f);
+                    yield return LookAt(PointOf(drawing), 1.6f, 0.6f);
+                    yield return Clue("Drawing", "Find the drawing on the notice board", drawing, room.feet);
+                }
+                StopCoroutine(uneasy);
             }
-
-            StopCoroutine(uneasy);
 
             // 9. "1 - switch the PC on": she looks down at his computer, sits slowly in his chair
             //    and pulls herself in to the desk; switching it on is the player's
             if (computer && !computer.On && chair)
             {
-                BeatName = "Ren's chair";
-                // she will be in it: its box off now, or walking up beside it the floor-following
-                // ray landed on its seat and lifted her to chair height
-                var chairBox = chair.GetComponent<Collider>();
-                if (chairBox) chairBox.enabled = false;
-                yield return LookAt(PointOf(computer), 1.4f, 0.5f);
                 var screen = terminal ? terminal.ScreenCentre : PointOf(computer);
-                // to the chair's left as she faces the desk (user, 2026-11-13: it was its right)
-                yield return Walk(new[] { P(-2.84f, -0.44f) }, 0.4f, null, -2f, -4f, 0.3f, screen);
-                yield return SitAtDesk(screen);
+                if (from < Checkpoint.Computer)
+                {
+                    BeatName = "Ren's chair";
+                    // she will be in it: its box off now, or walking up beside it the floor-following
+                    // ray landed on its seat and lifted her to chair height
+                    var chairBox = chair.GetComponent<Collider>();
+                    if (chairBox) chairBox.enabled = false;
+                    yield return LookAt(PointOf(computer), 1.4f, 0.5f);
+                    // to the chair's left as she faces the desk (user, 2026-11-13: it was its right)
+                    yield return Walk(new[] { P(-2.84f, -0.44f) }, 0.4f, null, -2f, -4f, 0.3f, screen);
+                    yield return SitAtDesk(screen);
+                }
+                else yield return Hold(0.8f);
                 BeatName = "Computer";
                 yield return Task("Turn on Ren's computer", computer, () => computer.On, player.transform.position, 0f, PointOf(computer));
                 Sfx.CueLater("chime_done", 0.3f, 0.6f);   // a milestone, under the machine waking
@@ -800,6 +843,20 @@ namespace LastLogin
             if (Credits.Skip || Cutscene.Skip) { while (Time.time < lastMessageAt + EndToTitleSeconds) yield return null; }   // (no credits: the black as long as before)
             else for (float t = 0; t < EndMenuAfter; t += Time.unscaledDeltaTime) yield return null;
             Debug.Log($"[Tour] the visit is over ({Time.time - lastMessageAt:0.0} s after the last message)");
+            yield return EndMenu();
+        }
+
+        /// The developer's 7: the credits straight away on black, then the end screen.
+        IEnumerator CreditsOnly()
+        {
+            Ending = true;
+            if (player) player.canInteract = c => false;
+            fade = fadeTarget = 1f;
+            AudioListener.volume = 0f;   // as after the end's fade (the credits are silent)
+            yield return null;
+            if (Credits.Skip || Cutscene.Skip) Debug.Log("[Tour] no credits here (off): the end screen");
+            else yield return RollCredits();
+            for (float t = 0; t < EndMenuAfter; t += Time.unscaledDeltaTime) yield return null;
             yield return EndMenu();
         }
 
@@ -1729,7 +1786,9 @@ namespace LastLogin
             if (kb == null || !DevPause.Allowed || !kb.rightArrowKey.wasPressedThisFrame) return;
             if (PauseMenu.IsOpen || StartScreen.Holding) return;
             if (kb.shiftKey.isPressed) { if (FastForwarding) EndFastForward(); else FastForward(); }   // again: back to normal speed
-            else SkipTask();
+            // → always moves on (user, 2026-11-15: pressed on the street it did nothing): the task if one
+            // is up, else on fast to the next one
+            else if (!SkipTask() && !FastForwarding) FastForward();
         }
 
         void OnDestroy() { if (FastForwarding) { FastForwarding = false; DevPause.SetScale(1f); } }   // a reload mid-way

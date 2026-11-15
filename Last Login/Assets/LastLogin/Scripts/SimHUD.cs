@@ -16,7 +16,11 @@ namespace LastLogin
         float roomT;
         GUIStyle big, small, box;
 
-        static readonly Key[] Digits = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
+        // GuidedTour.SceneKeys, in words
+        static readonly string[] SceneNames = { "Street: out of the cab", "Into the house: the fuse box", "The basement (Route B)", "Ren's door",
+                                                "Ren's computer: switch it on", "Her laptop: copy the files", "The credits" };
+
+        static readonly Key[] Digits ={ Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
 
         void Update()
         {
@@ -35,17 +39,13 @@ namespace LastLogin
                 bool hasTorch = !(tour && tour.Running) || (Inventory.Instance && Inventory.Instance.items.Exists(i => i && i.id == lights.torchItem));
                 if (kb.fKey.wasPressedThisFrame && hasTorch) lights.SetTorch(!lights.torch);
             }
+            // the developer's 1-7 (user, 2026-11-15; they were the room keys): straight to a scene of the
+            // chapter, every stage before it done, in a fresh house (GuidedTour.SceneKeys)
+            if (tour && DevPause.Allowed && !PauseMenu.IsOpen)
+                for (int i = 0; i < GuidedTour.SceneKeys.Length; i++)
+                    if (kb[Digits[i]].wasPressedThisFrame) { GuidedTour.JumpToScene(GuidedTour.SceneKeys[i]); return; }
             if (rooms)
             {
-                for (int i = 0; i < Digits.Length && i < rooms.zones.Count; i++)
-                    if (kb[Digits[i]].wasPressedThisFrame)
-                    {
-                        var z = rooms.zones[i];
-                        // the chapter played up to that room (a fresh house); Shift: just go there
-                        if (tour && !kb.shiftKey.isPressed) GuidedTour.JumpTo(z);
-                        else player.Teleport(z.spawn, z.yaw);   // ends the guided walk
-                        return;
-                    }
                 var zn = rooms.Find(player.transform.position + Vector3.up * 0.5f);
                 var p = player.transform.position;
                 bool outside = Mathf.Abs(p.x) > 4.45f || Mathf.Abs(p.z) > 3.55f;
@@ -161,12 +161,14 @@ namespace LastLogin
                            "E / click: doors, pick up   Look 2 s: open, pick up\nLook at the bottom left: the tray\n" +
                            "Tab skip the guided walk\n" +
                            $"K lights ({(lights && lights.lightsOn ? "on" : "off")})   N {(lights && lights.day ? "day" : "dusk, rain")}   F flashlight\n" +
-                           (DevPause.Allowed ? "Space freeze   L skip to the laptop (dev)\nRight arrow skip the task   Shift+Right fast forward\n" : "") +"O coords   Y copy   T go to copied   F12 shot\n" +
-                           "H hide this\n\n<b>Go to</b> (the chapter played up to there;\nShift: just go)\n";
-                if (rooms)
-                    for (int i = 0; i < rooms.zones.Count && i < 10; i++)
-                        t += $"{(i + 1) % 10}  {rooms.zones[i].name}\n";
-                GUI.Box(new Rect(14, 14, 400, 20 + 19 * ((DevPause.Allowed ? 19 : 17) + Mathf.Min(10, rooms ? rooms.zones.Count : 0))), GUIContent.none, box);
+                           (DevPause.Allowed ? "Space freeze   L skip to the laptop (dev)\nRight arrow: skip the task / on to the next\nShift+Right: fast forward (again: stop)\n" : "") +"O coords   Y copy   T go to copied   F12 shot\n" +
+                           "H hide this\n";
+                if (DevPause.Allowed)
+                {
+                    t += "\n<b>Jump to</b> (a fresh house, the chapter up to there)\n";
+                    for (int i = 0; i < SceneNames.Length; i++) t += $"{i + 1}  {SceneNames[i]}\n";
+                }
+                GUI.Box(new Rect(14, 14, 400, 20 + 19 * (DevPause.Allowed ? 19 + SceneNames.Length : 14)), GUIContent.none, box);
                 GUI.Label(new Rect(26, 22, 390, 620), t, small);
             }
         }

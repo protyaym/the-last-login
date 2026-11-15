@@ -410,7 +410,7 @@ namespace LastLogin
             if (!playing || Stage == "title") return;
             var kb = Keyboard.current; var ms = Mouse.current;
             bool pressed = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                           || (ms != null && ms.leftButton.wasPressedThisFrame);
+                           || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey;
             if (pressed) skip = true;
         }
 

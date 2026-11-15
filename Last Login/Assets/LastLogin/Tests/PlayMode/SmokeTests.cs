@@ -1914,6 +1914,60 @@ public class SmokeTests
         finally { gaze.SetValue(null, null); }
     }
 
+    /// The developer's 1-7 (user, 2026-11-15; GuidedTour.SceneKeys): each jump picks the chapter up
+    /// at its scene in a fresh house -- the street by the cab, the fuse box, the basement (Route B),
+    /// Ren's door, his computer (seated, off), her bag, the credits (off in tests: the end screen).
+    [UnityTest]
+    public IEnumerator SceneKeysJumpToEachScene()
+    {
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        var tourType = Runtime("GuidedTour");
+        var cp = tourType.GetNestedType("Checkpoint");
+        var keys = (System.Array)tourType.GetField("SceneKeys").GetValue(null);
+        Assert.AreEqual(7, keys.Length, "seven scenes on 1-7");
+        var gaze = Of("PlayerController").Single().GetType().GetField("GazeOverride");
+        gaze.SetValue(null, (Vector2?)new Vector2(-5000f, -5000f));   // looking at nothing
+        try
+        {
+            (string name, string beat, bool task)[] expect =
+            {
+                ("Street", "Arrival", false), ("Hall", "Fuse box", true), ("Basement", "Back hall", false),
+                ("Landing", "Landing", true), ("Computer", "Computer", true), ("Laptop", "Bag", true), ("Credits", null, false),
+            };
+            for (int i = 0; i < expect.Length; i++)
+            {
+                Assert.AreEqual(expect[i].name, keys.GetValue(i).ToString(), $"key {i + 1}");
+                tourType.GetMethod("JumpToScene").Invoke(null, new[] { System.Enum.Parse(cp, expect[i].name) });
+                yield return new WaitForSeconds(0.3f);   // the house reloads
+                var tour = Of("GuidedTour").Single();
+                System.Func<string, object> Prop = n => tour.GetType().GetProperty(n).GetValue(tour);
+                if (expect[i].name == "Credits")
+                {
+                    var pm = Runtime("PauseMenu");
+                    yield return Until(() => (bool)pm.GetProperty("EndOpen").GetValue(null), 5f);
+                    Assert.IsTrue((bool)pm.GetProperty("EndOpen").GetValue(null), "7: the end screen (the credits are off in tests)");
+                    continue;
+                }
+                if (expect[i].task) yield return Until(() => (bool)Prop("AwaitingTask"), 12f);
+                else yield return Until(() => (string)Prop("BeatName") == expect[i].beat, 5f);
+                Debug.Log($"[Test] {i + 1} {expect[i].name}: beat '{Prop("BeatName")}', task {Prop("AwaitingTask")}");
+                Assert.AreEqual(expect[i].beat, Prop("BeatName"), $"{i + 1} {expect[i].name}");
+                if (expect[i].task) Assert.IsTrue((bool)Prop("AwaitingTask"));
+                Assert.IsFalse((bool)Runtime("StartScreen").GetProperty("Holding").GetValue(null), "no title");
+                if (expect[i].name == "Basement") Assert.AreEqual("B", Prop("Route"));
+                if (expect[i].name == "Computer")
+                {
+                    var pc = Of("Computer").Single();
+                    Assert.IsFalse((bool)pc.GetType().GetProperty("On").GetValue(pc), "his PC still off");
+                    var pl = Of("PlayerController").Single();
+                    Assert.AreEqual(1f, (float)pl.GetType().GetField("seated").GetValue(pl), 0.01f, "in his chair");
+                }
+            }
+        }
+        finally { gaze.SetValue(null, null); }
+    }
+
     /// The developer's → and Shift+→ (user, 2026-11-15): → does the fuse box task at once (not
     /// counted as the visitor's auto-solve); Shift+→ isn't taken with a task up, and between tasks
     /// runs the game at 8x until the next one (the photo), then back to 1x.

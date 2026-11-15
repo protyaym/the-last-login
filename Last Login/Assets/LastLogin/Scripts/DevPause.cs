@@ -17,6 +17,10 @@ namespace LastLogin
 
         public static bool Allowed => allowed ??= Application.isEditor || Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dev") >= 0;
 
+        /// The developer's → this frame (with or without Shift): on the logos, the title, the cutscenes
+        /// and the credits it's the operator's Enter; in the walk GuidedTour.DevSkipKeys has it.
+        public static bool NextKey => Allowed && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rightArrowKey.wasPressedThisFrame;
+
         public static void Toggle()
         {
             if (ByMenu) return;
