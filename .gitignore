@@ -1,0 +1,41 @@
+# The Last Login -- what stays off GitHub (decided 2026-11-15)
+
+# Unity rebuilds these itself when the project is opened
+/Last Login/[Ll]ibrary/
+/Last Login/Library_mac/
+/Last Login/[Tt]emp/
+/Last Login/[Oo]bj/
+/Last Login/[Ll]ogs/
+/Last Login/[Uu]ser[Ss]ettings/
+/Last Login/[Bb]uild/
+/Last Login/[Bb]uilds/
+/Last Login/MemoryCaptures/
+/Last Login/.vs/
+/Last Login/.idea/
+/Last Login/*.csproj
+/Last Login/*.sln
+/Last Login/*.slnx
+/Last Login/*.user
+/Last Login/*.pidb
+/Last Login/*.booproj
+/Last Login/*.svd
+/Last Login/*.pdb
+/Last Login/*.mdb
+/Last Login/*.opendb
+/Last Login/*.VC.db
+/Last Login/sysinfo.txt
+/Last Login/crashlytics-build.properties
+
+# Left out by choice: print files, screenshots, the old first version, the WeTransfer copy
+/Last Login/Print/
+/Last Login/Snapshots/*
+!/Last Login/Snapshots/.gitkeep
+/Last Login/_previous_copy2_base/
+/*.zip
+
+# Python caches, OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini

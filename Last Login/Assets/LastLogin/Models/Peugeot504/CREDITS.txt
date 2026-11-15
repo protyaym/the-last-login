@@ -1,0 +1,11 @@
+The cab in Chapter 1's opening scene.
+
+"Peugeot 504" by 3d_engineer
+https://sketchfab.com/3d-models/peugeot-504-2bf330a3c92c4b89959fe1fbb1b197d9
+Licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Changes: converted to FBX and resized to 4.49 m (Tools/car_convert.py); window glass and lamp
+lenses split into their own materials; the red-and-white paint repainted taxi yellow, the
+Egyptian number plate replaced with a US taxi plate, and a TAXI roof sign added
+(Tools/car_taxi.py, Editor/Chapter1.cs BuildCab).
+The neighbours' parked cars are the same model, reduced to a tenth of the triangles and repainted.

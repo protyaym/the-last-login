@@ -1,0 +1,1037 @@
+{
+ "ext_asphalt": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   3.0,
+   3.0
+  ]
+ },
+ "ext_brick": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.9,
+   0.6
+  ]
+ },
+ "ext_concrete": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   2.0,
+   2.0
+  ]
+ },
+ "ext_door_red": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "ext_grass": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   3.0,
+   3.0
+  ]
+ },
+ "ext_porch": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.08,
+   1.08
+  ]
+ },
+ "ext_shingles": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "ext_sidewalk": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.5,
+   1.5
+  ]
+ },
+ "ext_siding": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.2,
+   1.2
+  ]
+ },
+ "ext_trim": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   2.0,
+   2.0
+  ]
+ },
+ "int_carpet_beige": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_carpet_blue": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_carpet_rose": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_carpet_runner": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.9,
+   0.9
+  ]
+ },
+ "int_ceiling": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_cmu": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.8,
+   0.8
+  ]
+ },
+ "int_hextile": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.36,
+   0.36386718749999997
+  ]
+ },
+ "int_lino": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.6,
+   0.6
+  ]
+ },
+ "int_oak": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.2,
+   1.2
+  ]
+ },
+ "int_oak_dark": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.2,
+   1.2
+  ]
+ },
+ "int_paint_green": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_paint_slate": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_paint_white": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_paint_yellow": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "int_paneling": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.22,
+   1.22
+  ]
+ },
+ "int_paper_damask": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.53,
+   0.53
+  ]
+ },
+ "int_paper_floral": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.53,
+   0.53
+  ]
+ },
+ "int_paper_hall": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.53,
+   0.53
+  ]
+ },
+ "int_paper_stars": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.53,
+   0.53
+  ]
+ },
+ "int_tile_mint": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.44,
+   0.44
+  ]
+ },
+ "int_tile_white": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.44,
+   0.44
+  ]
+ },
+ "int_trim": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "label_cables": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.31,
+   0.12
+  ]
+ },
+ "label_chi": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.31,
+   0.12
+  ]
+ },
+ "label_junk": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.26,
+   0.12
+  ]
+ },
+ "label_kitchen": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.31,
+   0.12
+  ]
+ },
+ "label_monitors": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.3,
+   0.13
+  ]
+ },
+ "label_parts": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.28,
+   0.13
+  ]
+ },
+ "label_taxes": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.26,
+   0.13
+  ]
+ },
+ "label_xmas": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.26,
+   0.12
+  ]
+ },
+ "mat_almond": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_bark": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.6,
+   0.6
+  ]
+ },
+ "mat_beige": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_black": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_brass": {
+  "metal": 1.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_canvas_tan": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.2,
+   0.2
+  ]
+ },
+ "mat_cardboard": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_cork": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_curtain": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.4,
+   0.4
+  ]
+ },
+ "mat_denim": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.15,
+   0.15
+  ]
+ },
+ "mat_formica": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.6,
+   0.6
+  ]
+ },
+ "mat_grey_plastic": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_iron": {
+  "metal": 0.8,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_leaves": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.2,
+   1.2
+  ]
+ },
+ "mat_lumber": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "mat_mahogany": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "mat_oak": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "mat_pegboard": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.2032,
+   0.2032
+  ]
+ },
+ "mat_pine": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "mat_plywood": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.2,
+   1.2
+  ]
+ },
+ "mat_quilt_blue": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_sheet": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.6,
+   0.6
+  ]
+ },
+ "mat_shelf_grey": {
+  "metal": 0.6,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_steel": {
+  "metal": 1.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_ticking": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.5,
+   0.5
+  ]
+ },
+ "mat_upholstery": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "mat_walnut": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "mat_wool_dark": {
+  "metal": 0.0,
+  "normal": true,
+  "nscale": 1.0,
+  "tile": [
+   0.2,
+   0.2
+  ]
+ },
+ "print_book_p47": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.16,
+   0.16
+  ]
+ },
+ "print_books": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.25,
+  "tile": [
+   1.0,
+   1.0
+  ]
+ },
+ "print_cal_jul92": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.3,
+   0.46
+  ]
+ },
+ "print_cal_kitchen": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.3,
+   0.46
+  ]
+ },
+ "print_cal_mar91": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.3,
+   0.46
+  ]
+ },
+ "print_certificate": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.3,
+  "tile": [
+   0.28,
+   0.216
+  ]
+ },
+ "print_clock": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.6,
+  "tile": [
+   0.25,
+   0.25
+  ]
+ },
+ "print_dad_statement": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.216,
+   0.279
+  ]
+ },
+ "print_floppy_dnr": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.054,
+   0.03
+  ]
+ },
+ "print_floppy_v1": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.054,
+   0.03
+  ]
+ },
+ "print_floppy_v2": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.054,
+   0.03
+  ]
+ },
+ "print_fridge_note": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.15,
+   0.105
+  ]
+ },
+ "print_fuse_plate": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.2,
+   0.075
+  ]
+ },
+ "print_headset_drawing": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.12,
+  "tile": [
+   0.25,
+   0.25
+  ]
+ },
+ "print_keyboard": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.35,
+  "tile": [
+   0.47,
+   0.155
+  ]
+ },
+ "print_kid_drawing": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.28,
+   0.216
+  ]
+ },
+ "print_missing_flyer": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.216,
+   0.279
+  ]
+ },
+ "print_newspaper": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.38,
+   0.5
+  ]
+ },
+ "print_painting": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.45,
+  "tile": [
+   0.84,
+   0.56
+  ]
+ },
+ "print_pcb": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.55,
+  "tile": [
+   0.12,
+   0.12
+  ]
+ },
+ "print_photo_back": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.25,
+   0.2
+  ]
+ },
+ "print_poster_circuit": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.61,
+   0.915
+  ]
+ },
+ "print_poster_planets": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.915,
+   0.61
+  ]
+ },
+ "print_poster_rocket": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.61,
+   0.915
+  ]
+ },
+ "print_ren_note": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.14,
+   0.18
+  ]
+ },
+ "print_ren_placard": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.24,
+   0.095
+  ]
+ },
+ "print_repair_log": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.15,
+   0.21
+  ]
+ },
+ "print_rug": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.03,
+  "tile": [
+   1.8,
+   2.6
+  ]
+ },
+ "print_runner": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.03,
+  "tile": [
+   0.7,
+   2.1
+  ]
+ },
+ "print_schematic": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.15,
+  "tile": [
+   0.42,
+   0.297
+  ]
+ },
+ "print_scorch": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.05,
+  "tile": [
+   0.7,
+   0.55
+  ]
+ },
+ "print_screen_boot": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.9,
+  "tile": [
+   0.28,
+   0.21
+  ]
+ },
+ "print_screen_standby": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.9,
+  "tile": [
+   0.28,
+   0.21
+  ]
+ },
+ "print_sticky": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.2,
+  "tile": [
+   0.076,
+   0.076
+  ]
+ },
+ "print_tag_chi": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.06,
+   0.024
+  ]
+ },
+ "print_ui_null_modem": {
+  "alpha": false,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   0.3,
+   0.3
+  ]
+ },
+ "print_waterstain": {
+  "alpha": true,
+  "metal": 0.0,
+  "normal": false,
+  "print": true,
+  "smooth": 0.1,
+  "tile": [
+   1.1,
+   1.1
+  ]
+ }
+}
