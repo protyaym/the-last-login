@@ -125,7 +125,7 @@ namespace LastLogin
         void Update()
         {
             var kb = Keyboard.current;
-            if (kb != null && kb.f8Key.wasPressedThisFrame)
+            if (kb != null && kb.f8Key.wasPressedThisFrame && DevPause.Allowed)   // (the developer's, user 2026-12-03)
             {
                 // the operator: Auto -> CRT -> CRT size -> Standard -> Auto, remembered
                 var was = Chosen;

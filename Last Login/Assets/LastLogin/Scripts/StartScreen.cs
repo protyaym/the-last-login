@@ -24,6 +24,9 @@ namespace LastLogin
     /// Since 2026-11-14 the opening cutscene (Cutscene.Opening) plays between START and the street:
     /// prepared once START is up, played over the title's black when it has faded; the title holds
     /// (and the chapter waits) until it's done.
+    ///
+    /// ABOUT under START (user, 2026-12-03): the project's page (AboutPage) over the title, BACK (or
+    /// Esc) to the title. Enter is START, and only START.
     public class StartScreen : MonoBehaviour
     {
         public static StartScreen Instance { get; private set; }
@@ -38,7 +41,9 @@ namespace LastLogin
         public const float DwellSeconds = PauseMenu.DwellSeconds, Grace = 0.25f;
 
         RectTransform root;
-        Inventory.PixelButton start, routeA, routeB;
+        Inventory.PixelButton start, routeA, routeB, aboutButton;
+        AboutPage about;
+        int disarmed = -1;   // the button under the pointer as a page came up: not counted till it leaves
         Image black;
         Text hint, captionA, captionB;
         bool showing;
@@ -61,6 +66,10 @@ namespace LastLogin
         public Vector2 StartCentre => start.Centre;
         public Vector2 RouteACentre => routeA.Centre;
         public Vector2 RouteBCentre => routeB.Centre;
+        public Vector2 AboutCentre => aboutButton.Centre;
+        public Vector2 AboutBackCentre => about.Back.Centre;
+        /// The ABOUT page is up over the title.
+        public bool AboutShowing => about != null && about.Showing;
         /// START was pressed: the two routes are up.
         public bool ChoosingRoute { get; private set; }
 
@@ -116,10 +125,11 @@ namespace LastLogin
                 logos = LogoIntro.Instance;
                 lettering.SetActive(false);
                 start.MoveTo(new Vector2(0, -110 - UnderLogo));
+                aboutButton.MoveTo(new Vector2(0, -110 - AboutBelow - UnderLogo));
                 routeA.MoveTo(new Vector2(-250, -110 - UnderLogo)); routeB.MoveTo(new Vector2(250, -110 - UnderLogo));
                 captionA.rectTransform.anchoredPosition = new Vector2(-250, -225 - UnderLogo);
                 captionB.rectTransform.anchoredPosition = new Vector2(250, -225 - UnderLogo);
-                hint.rectTransform.anchoredPosition = new Vector2(0, -205 - UnderLogo);
+                hint.rectTransform.anchoredPosition = new Vector2(0, HintAt - UnderLogo);
                 reveal = 0f; Alpha(0f);
             }
         }
@@ -138,6 +148,8 @@ namespace LastLogin
             inv.TitleImage("The Last Login", root, new Vector2(0, 150), 1200f);
             lettering = root.GetChild(before).gameObject;
             start = new Inventory.PixelButton(root, "START", new Vector2(0, -110));
+            aboutButton = new Inventory.PixelButton(root, "ABOUT", new Vector2(0, -110 - AboutBelow));
+            aboutButton.HitArea = PauseMenu.MenuHitArea;
             // the two routes, hidden till START
             routeA = new Inventory.PixelButton(root, "ROUTE A", new Vector2(-250, -110));
             routeB = new Inventory.PixelButton(root, "ROUTE B", new Vector2(250, -110));
@@ -146,8 +158,8 @@ namespace LastLogin
             foreach (var b in new[] { start, routeA, routeB }) b.HitArea = PauseMenu.MenuHitArea;
             routeA.SetActive(false); routeB.SetActive(false);
             captionA.gameObject.SetActive(false); captionB.gameObject.SetActive(false);
-            hint = inv.PlainLabel("Hint", root, "rest your eyes on it", 26);
-            hint.rectTransform.anchoredPosition = new Vector2(0, -205);
+            hint = inv.PlainLabel("Hint", root, "rest your eyes on one", 26);   // (on it: START alone)
+            hint.rectTransform.anchoredPosition = new Vector2(0, HintAt);
             hint.fontStyle = FontStyle.Italic;
             hint.color = new Color(0.86f, 0.82f, 0.74f, 0.55f);
             // a quiet line while the street's lights come on (GazeCalibration): only if the eyes need guiding
@@ -156,7 +168,31 @@ namespace LastLogin
             whisper.rectTransform.sizeDelta = new Vector2(1400, 60);
             whisper.fontStyle = FontStyle.Italic;
             whisper.color = new Color(0.9f, 0.86f, 0.78f, 0f);
+            about = new AboutPage(inv, root, true);   // (on its own black: the logo is under it)
             root.SetAsLastSibling();
+        }
+
+        /// ABOUT sits a pause menu's step (108) under START, the hint under both.
+        const float AboutBelow = 108f, HintAt = -305f;
+
+        /// ABOUT's page up (true) or the title back (false); the pointer's button re-armed.
+        void ShowAbout(bool on)
+        {
+            about.Show(on);
+            target = -1; hot = -1f;
+            foreach (var b in new[] { start, aboutButton, about.Back }) { b.SetHot(false); b.SetProgress(0f); }
+            disarmed = ButtonAt(PlayerController.GazePoint);
+            shownFrame = Time.frameCount;   // not this frame's click or key
+        }
+
+        /// The buttons up now: ABOUT's BACK; the two routes; or START and ABOUT.
+        Inventory.PixelButton[] Buttons => AboutShowing ? new[] { about.Back } : ChoosingRoute ? new[] { routeA, routeB } : new[] { start, aboutButton };
+
+        int ButtonAt(Vector2 p)
+        {
+            var buttons = Buttons;
+            for (int i = 0; i < buttons.Length; i++) if (buttons[i].Contains(p)) return i;
+            return -1;
         }
 
         Text Caption(Inventory inv, string name, string text, Vector2 pos)
@@ -183,7 +219,7 @@ namespace LastLogin
             }
             ChoosingRoute = true;
             target = -1; hot = -1f;
-            start.SetActive(false);
+            start.SetActive(false); aboutButton.SetActive(false);
             routeA.SetActive(true); routeB.SetActive(true);
             captionA.gameObject.SetActive(true); captionB.gameObject.SetActive(true);
             hint.text = "choose a path: rest your eyes on one";
@@ -260,16 +296,18 @@ namespace LastLogin
             // (not during the logos: their sound is kept in step with their picture)
             if (!openingAsked) { openingAsked = true; opening = Cutscene.Prepare(Cutscene.Opening); }
             var kb = Keyboard.current; var ms = Mouse.current;
-            var buttons = ChoosingRoute ? new[] { routeA, routeB } : new[] { start };
+            var buttons = Buttons;
             if (kb != null)
             {
-                if (!ChoosingRoute && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || DevPause.NextKey)) { Begin(); return; }
+                if (AboutShowing && kb.escapeKey.wasPressedThisFrame) { ShowAbout(false); return; }   // (as the pause menu's pages)
+                if (!ChoosingRoute && !AboutShowing && SkipKey.Take()) { Begin(); return; }   // Enter: START
                 if (ChoosingRoute && (kb.aKey.wasPressedThisFrame || kb.digit1Key.wasPressedThisFrame)) { ChooseRoute("A"); return; }
                 if (ChoosingRoute && (kb.bKey.wasPressedThisFrame || kb.digit2Key.wasPressedThisFrame)) { ChooseRoute("B"); return; }
             }
-            int on = -1;
-            for (int i = 0; i < buttons.Length; i++) if (buttons[i].Contains(PlayerController.GazePoint)) on = i;
-            if (on >= 0 && ms != null && ms.leftButton.wasPressedThisFrame) { Press(on); return; }
+            int on = ButtonAt(PlayerController.GazePoint);
+            if (disarmed >= 0 && on != disarmed) disarmed = -1;   // left it: it counts again
+            if (on >= 0 && ms != null && ms.leftButton.wasPressedThisFrame) { Press(on); return; }   // (a click is meant)
+            if (on == disarmed) on = -1;
             float dt = Time.unscaledDeltaTime;
             if (on >= 0 && on == target) { hot = Mathf.Max(hot, 0f) + dt; off = 0f; }
             else if (on >= 0) { target = on; hot = dt; off = 0f; }   // onto another button: its own count
@@ -320,7 +358,8 @@ namespace LastLogin
 
         void Press(int i)
         {
-            if (!ChoosingRoute) Begin();
+            if (AboutShowing) ShowAbout(false);   // BACK
+            else if (!ChoosingRoute) { if (i == 0) Begin(); else ShowAbout(true); }
             else ChooseRoute(i == 0 ? "A" : "B");
         }
     }

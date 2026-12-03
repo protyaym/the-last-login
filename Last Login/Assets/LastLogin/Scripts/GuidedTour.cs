@@ -88,15 +88,14 @@ namespace LastLogin
         /// Tasks done for the visitor this session (AutoSolve), for the operator and the tests.
         public int AutoSolved { get; private set; }
 
-        /// The developer's → and Shift+→ (user, 2026-11-15; editor, dev builds, -dev only):
-        /// → does the task that's up now, as the auto-solve would (`SkipTask`) -- with none up it
-        /// fast-forwards to the next one; on the logos, the title, the cutscenes and the credits it's
-        /// the operator's Enter (`DevPause.NextKey`). Shift+→ runs the game at `FastForwardScale` until
-        /// the next task comes up, the visit ends or a cutscene starts (`FastForward`), the house's
-        /// sound turned down meanwhile; again, back to normal speed.
+        /// Enter and the developer's → (user, 2026-12-03: one key, one action; they were → and Shift+→,
+        /// 2026-11-15): Enter, anyone's, does the task that's up now, as the auto-solve would
+        /// (`SkipTask`; SkipKey). → (editor, dev builds, -dev only) runs the game at `FastForwardScale`
+        /// until the next task comes up, the visit ends or a cutscene starts (`FastForward`), the
+        /// house's sound turned down meanwhile; again, back to normal speed.
         public static float FastForwardScale = 8f;
         public bool FastForwarding { get; private set; }
-        /// When the last → skipped a task (unscaled time), for SimHUD's note.
+        /// When Enter last skipped a task (unscaled time), for SimHUD's note.
         public static float SkippedAt = -10f;
         bool skipTask;
 
@@ -389,6 +388,7 @@ namespace LastLogin
             Sheen.Spotlit = true; Sheen.Only = null;   // nothing shines but the task's item
 
             SetUpChapter();
+            Chapter = from;   // (the developer's Backspace: Back)
             var spot = Pose("tour_3b_fuse_box_spot");
             var room = Pose("tour_7_rens_room");
             if (from == Checkpoint.Credits)
@@ -522,6 +522,7 @@ namespace LastLogin
             if (from <= Checkpoint.Hall)
             {
                 BeatName = "Fuse box";
+                Chapter = Checkpoint.Hall;
                 // two lines (user, 2026-11-14): what to look for, and what it's for
                 if (fuseBox && !fuseBox.Solved) yield return Task("Find the fuse box\nTurn on the electricity in the house", fuseBox, () => fuseBox.Solved, spot.feet, 0.45f, PointOf(fuseBox));
                 else if (lights && !lights.lightsOn) lights.PowerOn();
@@ -636,6 +637,7 @@ namespace LastLogin
             {
                 // 5. The landing: open Ren's door (its light leaks onto the floor)
                 BeatName = "Landing";
+                Chapter = Checkpoint.Landing;
                 // at the top she turns to his door (instructions P12a: the climb used to leave her
                 // facing the other way down the landing)
                 // (Route B's walk up already ends facing it: no stop, user 2026-11-13)
@@ -685,6 +687,7 @@ namespace LastLogin
                 StopCoroutine(uneasy);
             }
 
+            Chapter = Checkpoint.Computer;
             // 9. "1 - switch the PC on": she looks down at his computer, sits slowly in his chair
             //    and pulls herself in to the desk; switching it on is the player's
             if (computer && !computer.On && chair)
@@ -849,6 +852,7 @@ namespace LastLogin
         /// The developer's 7: the credits straight away on black, then the end screen.
         IEnumerator CreditsOnly()
         {
+            Chapter = Checkpoint.Credits;
             Ending = true;
             if (player) player.canInteract = c => false;
             fade = fadeTarget = 1f;
@@ -881,6 +885,7 @@ namespace LastLogin
         {
             if (Cutscene.Skip || Credits.Skip) yield break;
             BeatName = "Credits";
+            Chapter = Checkpoint.Credits;
             var roll = Credits.Play();
             while (roll && !roll.Done) yield return null;
         }
@@ -953,7 +958,7 @@ namespace LastLogin
         IEnumerator Task(string line, Component target, System.Func<bool> done, Vector3 anchor, float leash, Vector3 cue, System.Func<Component, bool> allow = null)
         {
             if (target == null) yield break;
-            EndFastForward();   // the developer's Shift+→ runs up to here
+            EndFastForward();   // the developer's → runs up to here
             task = target; taskT = 0f;
             relax = false; yawLimit = 125f; pitchLimit = 40f; breathTarget = 0.25f;
             prompt = line; promptTarget = 1f;
@@ -967,7 +972,7 @@ namespace LastLogin
             skipTask = false;
             while (!done())
             {
-                if (!solving && skipTask) { solving = true; StartCoroutine(AutoSolve(target, true)); }   // the developer's →
+                if (!solving && skipTask) { solving = true; StartCoroutine(AutoSolve(target, true)); }   // Enter
                 skipTask = false;
                 stuck += Time.deltaTime;
                 if (Inventory.Open && !wasOpen && autoSolveAfter > 0f) stuck = Mathf.Min(stuck, autoSolveAfter - 20f);
@@ -996,7 +1001,7 @@ namespace LastLogin
         /// first of a choice). Whatever viewer or puzzle they have open is finished first.
         IEnumerator AutoSolve(Component target, bool byKey = false)
         {
-            if (byKey) Debug.Log($"[Tour] '{BeatName}' skipped (→)");
+            if (byKey) Debug.Log($"[Tour] '{BeatName}' skipped (Enter)");
             else
             {
                 AutoSolved++;
@@ -1045,6 +1050,7 @@ namespace LastLogin
         ///     runs from it to the back of his PC. (The walk's end, and the developer's L.)
         IEnumerator LaptopEnd()
         {
+            Chapter = Checkpoint.Laptop;
             if (!bag || !laptop) yield break;
             BeatName = "Bag";
             if (!bag.gameObject.activeSelf) bag.gameObject.SetActive(true);
@@ -1716,11 +1722,12 @@ namespace LastLogin
             player.transform.position = new Vector3(p.x, groundY, p.z);
         }
 
-        /// A little movement at a task: WASD within `radius` of `anchor`, slowly, never into walls.
+        /// A little movement at a task: WASD within `radius` of `anchor`, slowly, never into walls. The
+        /// developer's (user, 2026-12-03): a guest only looks.
         void Leash(Vector3 anchor, float radius, float dt)
         {
             var kb = Keyboard.current;
-            if (kb == null) return;
+            if (kb == null || !DevPause.Allowed) return;
             var input = new Vector3((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0), 0, (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
             if (input.sqrMagnitude < 0.01f) return;
             var dir = Quaternion.Euler(0, baseYaw + offYaw, 0) * Vector3.ClampMagnitude(input, 1f);
@@ -1749,7 +1756,8 @@ namespace LastLogin
             if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z) box.enabled = true;
         }
 
-        /// → : the task that's up is done (as the auto-solve does it). False if no task is up.
+        /// Enter (it was the developer's →): the task that's up is done (as the auto-solve does it).
+        /// False if no task is up.
         public bool SkipTask()
         {
             if (!Running || task == null || Ending) return false;
@@ -1758,7 +1766,8 @@ namespace LastLogin
             return true;
         }
 
-        /// Shift+→ : on at 8x to the next task. False with a task up (→ first), or nothing left to run.
+        /// The developer's → (it was Shift+→): on at 8x to the next task. False with a task up (Enter
+        /// first), or nothing left to run.
         public bool FastForward()
         {
             if (!Running || task != null || Ending || StartScreen.Holding || Cutscene.Playing) return false;
@@ -1779,27 +1788,79 @@ namespace LastLogin
             Debug.Log($"[Tour] fast forward stopped at '{BeatName}'");
         }
 
-        void DevSkipKeys()
+        /// Enter and → (user, 2026-12-03: one key, one action): Enter, everyone's, does the task that's
+        /// up (SkipTask; an item or puzzle open for it too -- the viewer leaves Enter to this while a
+        /// task is up); →, the developer's, fast forward on / off.
+        void SkipKeys()
         {
             if (FastForwarding && (!Running || task != null || Ending || Cutscene.Playing || Credits.Playing)) EndFastForward();
+            if (task != null && Running && !Ending && SkipKey.Take()) SkipTask();
             var kb = Keyboard.current;
             if (kb == null || !DevPause.Allowed || !kb.rightArrowKey.wasPressedThisFrame) return;
             if (PauseMenu.IsOpen || StartScreen.Holding) return;
-            if (kb.shiftKey.isPressed) { if (FastForwarding) EndFastForward(); else FastForward(); }   // again: back to normal speed
-            // → always moves on (user, 2026-11-15: pressed on the street it did nothing): the task if one
-            // is up, else on fast to the next one
-            else if (!SkipTask() && !FastForwarding) FastForward();
+            if (FastForwarding) EndFastForward(); else FastForward();   // again: back to normal speed
         }
 
-        void OnDestroy() { if (FastForwarding) { FastForwarding = false; DevPause.SetScale(1f); } }   // a reload mid-way
+        /// The tour in the scene now (for the item viewer: a task up has Enter).
+        public static GuidedTour Current { get; private set; }
+        /// A task is up: Enter does it (the item viewer leaves Enter alone meanwhile).
+        public static bool TaskUp => Current && Current.Running && Current.task != null && !Ending;
+
+        void OnEnable() => Current = this;
+
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+            if (FastForwarding) { FastForwarding = false; DevPause.SetScale(1f); }   // a reload mid-way
+        }
+
+        // ------------------------------------------------------------------ the developer's Backspace
+
+        /// The chapter the walk is in (GuidedTour.SceneKeys' numbers' places): the developer's Backspace
+        /// goes back to its start.
+        public Checkpoint Chapter { get; private set; }
+        static float backAt = -10f;
+        static Checkpoint backTo;
+        static string backRoute;   // the route taken, for the chapter before Ren's door (A: the hall, B: the basement)
+
+        /// The chapter before `c` in the walk; Ren's door's is the basement on Route B, else the hall.
+        public static Checkpoint Before(Checkpoint c, string route) => c switch
+        {
+            Checkpoint.Hall => Checkpoint.Street,
+            Checkpoint.Basement => Checkpoint.Hall,
+            Checkpoint.Landing => route == "B" ? Checkpoint.Basement : Checkpoint.Hall,
+            Checkpoint.RensRoom => Checkpoint.Landing,
+            Checkpoint.Computer => Checkpoint.Landing,
+            Checkpoint.Laptop => Checkpoint.Computer,
+            Checkpoint.Credits => Checkpoint.Laptop,
+            _ => Checkpoint.Street,
+        };
+
+        /// The developer's Backspace (user, 2026-12-03: "Backspace for going back a task/scene"): a
+        /// fresh house at the start of the chapter she's in (JumpToScene); pressed again within 3 s,
+        /// the chapter before that. The walk is one script and only starts at its chapters, so
+        /// back goes a chapter at a time, not a task.
+        public void Back()
+        {
+            string route = Route ?? backRoute;
+            bool again = Time.realtimeSinceStartup - backAt < 3f;
+            var to = again ? Before(backTo, route) : Chapter;
+            backAt = Time.realtimeSinceStartup; backTo = to;
+            backRoute = to == Checkpoint.Basement ? "B" : to >= Checkpoint.Landing ? route : null;   // (the hall chooses again)
+            Debug.Log($"[Tour] back to {to}{(again ? " (again)" : "")}");
+            JumpToScene(to);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetBack() { backAt = -10f; backRoute = null; Current = null; }
 
         void LateUpdate()
         {
             ResolidChair();
             CarryBag();
             if (DevPause.Paused) return;   // no panning, no skipping
-            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame && Running) Stop();
-            DevSkipKeys();
+            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame && Running && DevPause.Allowed) Stop();   // the developer's free roam
+            SkipKeys();
             float dt = Time.deltaTime;
             fade = Mathf.MoveTowards(fade, fadeTarget, dt / fadeSeconds);
             if (endPromptUntil > 0f && Time.time > endPromptUntil) { promptTarget = 0f; endPromptUntil = 0f; }

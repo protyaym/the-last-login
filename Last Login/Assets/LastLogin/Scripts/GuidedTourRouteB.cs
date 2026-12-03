@@ -118,8 +118,10 @@ namespace LastLogin
             if (!BasementChoice && dadNote) dadNote.gameObject.SetActive(false);
         }
 
-        /// Dad's note on the hall table and the "Where now?" choice it leads to. Off (user, 2026-11-14).
-        public static bool BasementChoice = false;
+        /// Dad's note on the hall table and the "Where now?" choice it leads to. Off (user, 2026-11-14);
+        /// on again (user, 2026-12-03: "after Chiro enters the house and sees the photo of her and Ren,
+        /// then picks up Dad's note, then she will have the 2 options").
+        public static bool BasementChoice = true;
 
         // ------------------------------------------------------------------ the route
 
@@ -194,6 +196,7 @@ namespace LastLogin
         {
             // past the stairs into the back hall, round to the basement door (left ajar)
             BeatName = "Back hall";
+            Chapter = Checkpoint.Basement;
             yield return Walk(new[] { P(0.50f, 1.2f), P(0.45f, 0.0f), P(0.25f, -0.85f), P(-0.15f, -1.2f), P(-0.50f, -1.15f) },
                 0.5f, RouteBShots[1].yaw, RouteBShots[1].pitchUp, -3f, 1.1f);
 

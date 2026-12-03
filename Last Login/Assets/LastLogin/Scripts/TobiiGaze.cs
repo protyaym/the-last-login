@@ -30,7 +30,7 @@ namespace LastLogin
     /// A blink is shorter and holds the last point.
     ///
     /// Starts itself (no scene object to build); off with `-noTobii` or `-tourCapture` on the
-    /// command line, in the tests (`Disabled`), and on anything but Windows. Shift + G switches
+    /// command line, in the tests (`Disabled`), and on anything but Windows. F10 (the developer's) switches
     /// between the tracker and the mouse (the mouse stands in whenever no tracker is connected).
     [DefaultExecutionOrder(-900)]
     public class TobiiGaze : MonoBehaviour
@@ -39,7 +39,7 @@ namespace LastLogin
 
         /// Ignore the tracker (the tests' scripted gazes, TourCapture, -noTobii).
         public static bool Disabled;
-        /// Shift + G: the tracker or the mouse.
+        /// F10 (the developer's; it was Shift + G): the tracker or the mouse.
         public static bool UseTracker = true;
         public static TobiiGaze Instance { get; private set; }
         public static State Status => (State)status;

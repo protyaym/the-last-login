@@ -21,6 +21,7 @@ public class SmokeTests
         Runtime("Cutscene").GetField("Skip").SetValue(null, true);   // no cutscenes (CutscenesOpenAndCloseTheVisit has them)
         Runtime("TobiiGaze").GetField("Disabled").SetValue(null, true);   // a real eye tracker must not steer the scripted gazes
         Runtime("GuidedTour").GetField("PresetRoute").SetValue(null, null);   // no route picked: Route A
+        Runtime("DevPause").GetField("Guest").SetValue(null, false);   // the developer (whatever The Last Login > Play as Guest says)
     }
 
     /// The title (user: a start button, selectable with the eye tracker): the chapter waits behind it;
@@ -497,6 +498,196 @@ public class SmokeTests
             yield return null;
         }
         finally { gaze.SetValue(null, null); if ((bool)t.GetProperty("IsOpen").GetValue(null)) t.GetMethod("Resume").Invoke(menu, null); gv.SetValue(null, was); }
+    }
+
+    /// SHORTCUTS (user, 2026-12-03): a gaze rest on it opens the page of keys. The developer's: the
+    /// guest's keys, the chapters 1-7, Backspace, the developer's and the eye tracker's, and no key
+    /// for two things ("one key leads to only one action"). A guest's: the four, nothing else. BACK
+    /// returns to the menu, which stays open; the gaze still where SHORTCUTS is doesn't open it again
+    /// until it has left (the re-arm), then it does.
+    [UnityTest]
+    public IEnumerator PauseMenuShowsTheShortcuts()
+    {
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        yield return new WaitForSeconds(0.5f);
+        var menu = Of("PauseMenu").Single();
+        var t = menu.GetType();
+        var gaze = Of("PlayerController").Single().GetType().GetField("GazeOverride");
+        bool OnShortcuts() => (bool)t.GetProperty("OnShortcuts").GetValue(menu);
+        try
+        {
+            gaze.SetValue(null, (Vector2?)new Vector2(Screen.width / 2f, Screen.height * 0.95f));
+            t.GetMethod("Show").Invoke(menu, null);
+            yield return null;
+            Assert.IsTrue((bool)t.GetProperty("ShortcutsShown").GetValue(menu), "the developer sees SHORTCUTS");
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetProperty("ShortcutsCentre").GetValue(menu));
+            yield return new WaitForSecondsRealtime(0.9f);   // one dwell (2/3 s)
+            Assert.IsTrue(OnShortcuts(), "SHORTCUTS by the gaze");
+            var cols = (string[])t.GetMethod("ShortcutColumns").Invoke(null, new object[] { true, true });
+            Assert.AreEqual(2, cols.Length, "the developer's page: two columns");
+            foreach (var s in new[] { "Enter", "Esc", "Backspace", "Street", "The credits", "Ctrl+P" }) StringAssert.Contains(s, cols[0]);
+            foreach (var s in new[] { "DEVELOPER", "Right arrow", "Tab", "F3", "F10", "F12" }) StringAssert.Contains(s, cols[1]);
+            foreach (var gone in new[] { "Esc / P", "REN'S ROOM", "Shift+", "G</color>", "E</color>", "H / F1", "L</color>" })
+                StringAssert.DoesNotContain(gone, cols[0] + cols[1], "dropped: " + gone);
+            // one key, one action: no key named twice
+            var keys = System.Text.RegularExpressions.Regex.Matches(cols[0] + cols[1], "<color=#E8B27A>(.*?)</color>")
+                .Cast<System.Text.RegularExpressions.Match>().SelectMany(m => m.Groups[1].Value.Split(new[] { " / " }, System.StringSplitOptions.None)).ToList();
+            var twice = keys.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+            Assert.IsEmpty(twice, "a key for two things: " + string.Join(", ", twice));
+            var guest = (string[])t.GetMethod("ShortcutColumns").Invoke(null, new object[] { false, false });
+            Assert.AreEqual(1, guest.Length, "a guest's page: one column");
+            foreach (var s in new[] { "Move the mouse", "F</color>", "Enter", "Esc" }) StringAssert.Contains(s, guest[0]);
+            foreach (var s in new[] { "DEVELOPER", "EDITOR", "CHAPTERS", "Backspace" }) StringAssert.DoesNotContain(s, guest[0]);
+            System.IO.Directory.CreateDirectory("Snapshots");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_pause_shortcuts.png");
+            yield return null;
+            t.GetMethod("Fire", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(menu, new object[] { 9 });   // BACK
+            Assert.IsFalse(OnShortcuts(), "BACK leaves the page");
+            Assert.IsTrue((bool)t.GetProperty("IsOpen").GetValue(null), "the menu stays open");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsFalse(OnShortcuts(), "the gaze left on SHORTCUTS as the menu came back: not pressed again");
+            gaze.SetValue(null, (Vector2?)new Vector2(Screen.width / 2f, Screen.height * 0.95f));
+            yield return new WaitForSecondsRealtime(0.4f);
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetProperty("ShortcutsCentre").GetValue(menu));
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsTrue(OnShortcuts(), "away and back: it counts again");
+        }
+        finally { gaze.SetValue(null, null); if ((bool)t.GetProperty("IsOpen").GetValue(null)) t.GetMethod("Resume").Invoke(menu, null); }
+    }
+
+    /// The pause menu's ABOUT (user, 2026-12-03): the project's page (the user's words), BACK to the
+    /// menu; the menu's six buttons a step apart, RESTART's and EXIT's among them; a guest (Play as
+    /// Guest, DevPause.Guest) with no eye tracker still sees SHORTCUTS, and only the guest's keys.
+    [UnityTest]
+    public IEnumerator PauseMenuAboutAndTheGuest()
+    {
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        yield return new WaitForSeconds(0.5f);
+        var menu = Of("PauseMenu").Single();
+        var t = menu.GetType();
+        var gaze = Of("PlayerController").Single().GetType().GetField("GazeOverride");
+        var guest = Runtime("DevPause").GetField("Guest");
+        var priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        Vector2 Centre(string field) { var b = t.GetField(field, priv).GetValue(menu); return (Vector2)b.GetType().GetProperty("Centre").GetValue(b); }
+        try
+        {
+            gaze.SetValue(null, (Vector2?)new Vector2(Screen.width / 2f, Screen.height * 0.95f));
+            t.GetMethod("Show").Invoke(menu, null);
+            yield return null;
+            System.IO.Directory.CreateDirectory("Snapshots");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_pause_menu.png");
+            yield return null;
+            var ys = new[] { "resume", "settings", "shortcuts", "aboutButton", "quit", "exit" }.Select(f => Centre(f).y).ToArray();
+            for (int i = 1; i < ys.Length; i++)
+                Assert.That(ys[i - 1] - ys[i], Is.GreaterThan(88f * Mathf.Sqrt(1.2f) * Screen.height / 1080f), "hit areas apart, top down: " + i);
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetProperty("AboutCentre").GetValue(menu));
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsTrue((bool)t.GetProperty("OnAbout").GetValue(menu), "ABOUT by the gaze");
+            var body = Runtime("AboutPage").GetMethod("Body").Invoke(null, new object[] { true }) as string;
+            foreach (var s in new[] { "In July 1992", "nothing but your eyes", "Aakash Singh", "Duwarakeswar D S", "Protyay Mukhopadhyay", "Maheedhar Sai K",
+                                      "DES638 Human-Machine Interaction", "Dr. Gowdham Prabhakar", "HIVE Lab", "HMI Horizon '26", "14th November 2026", "mouse pointer" })
+                StringAssert.Contains(s, body);
+            System.IO.Directory.CreateDirectory("Snapshots");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_pause_about.png");
+            yield return null;
+            t.GetMethod("Fire", priv).Invoke(menu, new object[] { 11 });   // BACK
+            Assert.IsTrue((bool)t.GetProperty("OnMain").GetValue(menu), "BACK: the menu");
+            t.GetMethod("Resume").Invoke(menu, null);
+            // a guest with the mouse
+            guest.SetValue(null, true);
+            Assert.IsFalse((bool)Runtime("DevPause").GetProperty("Allowed").GetValue(null), "a guest isn't the developer");
+            t.GetMethod("Show").Invoke(menu, null);
+            yield return null;
+            Assert.IsTrue((bool)t.GetProperty("ShortcutsShown").GetValue(menu), "a mouse guest sees SHORTCUTS");
+            t.GetMethod("Fire", priv).Invoke(menu, new object[] { 8 });
+            var left = (UnityEngine.UI.Text)t.GetField("shortcutsLeft", priv).GetValue(menu);
+            StringAssert.Contains("Move the mouse", left.text);
+            StringAssert.DoesNotContain("DEVELOPER", left.text + ((UnityEngine.UI.Text)t.GetField("shortcutsRight", priv).GetValue(menu)).text);
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_pause_shortcuts_guest.png");
+            yield return null;
+        }
+        finally
+        {
+            guest.SetValue(null, false);
+            gaze.SetValue(null, null);
+            if ((bool)t.GetProperty("IsOpen").GetValue(null)) t.GetMethod("Resume").Invoke(menu, null);
+        }
+    }
+
+    /// The developer's Backspace (user, 2026-12-03; GuidedTour.Back): back to the start of the
+    /// chapter she's in; again within 3 s, the chapter before -- Ren's door's is the hall on Route A,
+    /// the basement on Route B.
+    [UnityTest]
+    public IEnumerator BackspaceGoesBackByChapter()
+    {
+        var tourType = Runtime("GuidedTour");
+        var cp = tourType.GetNestedType("Checkpoint");
+        object Cp(string n) => System.Enum.Parse(cp, n);
+        var before = tourType.GetMethod("Before");
+        Assert.AreEqual(Cp("Hall"), before.Invoke(null, new[] { Cp("Landing"), "A" }));
+        Assert.AreEqual(Cp("Basement"), before.Invoke(null, new[] { Cp("Landing"), "B" }));
+        Assert.AreEqual(Cp("Computer"), before.Invoke(null, new[] { Cp("Laptop"), null }));
+        Assert.AreEqual(Cp("Street"), before.Invoke(null, new[] { Cp("Street"), null }));
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        tourType.GetMethod("JumpToScene").Invoke(null, new[] { Cp("Landing") });
+        yield return null;
+        yield return new WaitForSeconds(1f);
+        object Chapter() => tourType.GetProperty("Chapter").GetValue(Of("GuidedTour").Single());
+        Assert.AreEqual(Cp("Landing"), Chapter(), "the jump: Ren's door");
+        tourType.GetMethod("Back").Invoke(Of("GuidedTour").Single(), null);
+        yield return null;
+        yield return new WaitForSecondsRealtime(0.8f);
+        Assert.AreEqual(Cp("Landing"), Chapter(), "Backspace: the start of the chapter she's in");
+        tourType.GetMethod("Back").Invoke(Of("GuidedTour").Single(), null);
+        yield return null;
+        yield return new WaitForSecondsRealtime(0.8f);
+        Assert.AreEqual(Cp("Hall"), Chapter(), "again within 3 s: the chapter before (Route A: the hall)");
+    }
+
+    /// ABOUT on the title (user, 2026-12-03): under START; a rest on it opens the project's page over
+    /// the title (the chapter still waiting), BACK closes it; START still begins the chapter.
+    [UnityTest]
+    public IEnumerator TitleAboutAndBack()
+    {
+        var t = Runtime("StartScreen");
+        t.GetField("Skip").SetValue(null, false);
+        SceneManager.LoadScene("SatoHouse");
+        yield return null;
+        yield return new WaitForSeconds(1f);
+        bool Holding() => (bool)t.GetProperty("Holding").GetValue(null);
+        var title = t.GetProperty("Instance").GetValue(null);
+        bool About() => (bool)t.GetProperty("AboutShowing").GetValue(title);
+        var gaze = Of("PlayerController").Single().GetType().GetField("GazeOverride");
+        try
+        {
+            Assert.IsTrue(Holding(), "the title is up");
+            var start = (Vector2)t.GetProperty("StartCentre").GetValue(title);
+            var aboutAt = (Vector2)t.GetProperty("AboutCentre").GetValue(title);
+            Assert.That(start.y - aboutAt.y, Is.GreaterThan(0f), "ABOUT under START");
+            System.IO.Directory.CreateDirectory("Snapshots");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_title_start_about.png");
+            yield return null;
+            gaze.SetValue(null, (Vector2?)aboutAt);
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsTrue(About(), "ABOUT by the gaze");
+            Assert.IsTrue(Holding(), "the chapter still waits");
+            System.IO.Directory.CreateDirectory("Snapshots");
+            ScreenCapture.CaptureScreenshot("Snapshots/ui_title_about.png");
+            yield return null;
+            gaze.SetValue(null, (Vector2?)(Vector2)t.GetProperty("AboutBackCentre").GetValue(title));
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsFalse(About(), "BACK: the title");
+            Assert.IsTrue(Holding(), "still the title");
+            gaze.SetValue(null, (Vector2?)start);
+            yield return new WaitForSecondsRealtime(1.2f);
+            gaze.SetValue(null, null);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.IsFalse(Holding(), "START begins the chapter");
+        }
+        finally { gaze.SetValue(null, null); }
     }
 
     /// RESTART (it was QUIT) by the gaze: the house reloads to the title, time running, no route.
@@ -1968,8 +2159,8 @@ public class SmokeTests
         finally { gaze.SetValue(null, null); }
     }
 
-    /// The developer's → and Shift+→ (user, 2026-11-15): → does the fuse box task at once (not
-    /// counted as the visitor's auto-solve); Shift+→ isn't taken with a task up, and between tasks
+    /// Enter and the developer's → (user, 2026-12-03; they were → and Shift+→): Enter does the fuse box task at once (not
+    /// counted as the visitor's auto-solve); → isn't taken with a task up, and between tasks
     /// runs the game at 8x until the next one (the photo), then back to 1x.
     [UnityTest]
     public IEnumerator DevKeysSkipTheTaskAndFastForward()

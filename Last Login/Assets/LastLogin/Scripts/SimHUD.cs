@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace LastLogin
 {
     /// The aim's reticle and prompt. The rest of what was a HUD -- room names, the controls, the
-    /// teleports -- is the developer's now (instructions P6b): H, in the editor or a dev build only.
+    /// teleports -- is the developer's now (instructions P6b): F1 (it was H), in the editor or a dev build only.
     public class SimHUD : MonoBehaviour
     {
         public PlayerController player;
@@ -17,7 +17,7 @@ namespace LastLogin
         GUIStyle big, small, box;
 
         // GuidedTour.SceneKeys, in words
-        static readonly string[] SceneNames = { "Street: out of the cab", "Into the house: the fuse box", "The basement (Route B)", "Ren's door",
+        public static readonly string[] SceneNames = { "Street: out of the cab", "Into the house: the fuse box", "The basement (Route B)", "Ren's door",
                                                 "Ren's computer: switch it on", "Her laptop: copy the files", "The credits" };
 
         static readonly Key[] Digits ={ Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
@@ -26,24 +26,28 @@ namespace LastLogin
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.spaceKey.wasPressedThisFrame) DevPause.Toggle();   // editor / dev builds only
-            // the developer's L: straight to the chapter's end (her bag and laptop), the talk skipped
-            if (kb.lKey.wasPressedThisFrame && DevPause.Allowed && tour) { GuidedTour.JumpToLaptop(); return; }
+            // one key, one action (user, 2026-12-03); everything but F (the torch) is the developer's
+            bool dev = DevPause.Allowed;
+            if (kb.spaceKey.wasPressedThisFrame) DevPause.Toggle();   // the developer's freeze (DevPause checks)
             bool touring = tour && tour.Running;
-            if (DevPause.Allowed && (kb.f1Key.wasPressedThisFrame || kb.hKey.wasPressedThisFrame)) { if (touring) helpDuringTour = !helpDuringTour; else help = !help; }
+            if (dev && kb.f1Key.wasPressedThisFrame) { if (touring) helpDuringTour = !helpDuringTour; else help = !help; }   // (H too, once)
             if (lights)
             {
-                if (kb.kKey.wasPressedThisFrame) lights.SetLights(!lights.lightsOn);   // K: L is the developer's jump
-                if (kb.nKey.wasPressedThisFrame) lights.SetDay(!lights.day);
+                if (dev && kb.kKey.wasPressedThisFrame) lights.SetLights(!lights.lightsOn);
+                if (dev && kb.nKey.wasPressedThisFrame) lights.SetDay(!lights.day);
                 // during the guided walk the torch has to be picked up first
                 bool hasTorch = !(tour && tour.Running) || (Inventory.Instance && Inventory.Instance.items.Exists(i => i && i.id == lights.torchItem));
                 if (kb.fKey.wasPressedThisFrame && hasTorch) lights.SetTorch(!lights.torch);
             }
-            // the developer's 1-7 (user, 2026-11-15; they were the room keys): straight to a scene of the
-            // chapter, every stage before it done, in a fresh house (GuidedTour.SceneKeys)
-            if (tour && DevPause.Allowed && !PauseMenu.IsOpen)
+            // the developer's 1-7 (user, 2026-11-15; they were the room keys): straight to a chapter, every
+            // stage before it done, in a fresh house (GuidedTour.SceneKeys); Backspace (2026-12-03): back to
+            // the start of the chapter she's in, again within 3 s the one before (GuidedTour.Back)
+            if (tour && dev && !PauseMenu.Showing)
+            {
                 for (int i = 0; i < GuidedTour.SceneKeys.Length; i++)
                     if (kb[Digits[i]].wasPressedThisFrame) { GuidedTour.JumpToScene(GuidedTour.SceneKeys[i]); return; }
+                if (kb.backspaceKey.wasPressedThisFrame) { tour.Back(); return; }
+            }
             if (rooms)
             {
                 var zn = rooms.Find(player.transform.position + Vector3.up * 0.5f);
@@ -118,7 +122,7 @@ namespace LastLogin
             var target = player ? player.Hovered : null;   // held through short slips, like the dwell
             var pick = target as Pickup;
             var door = target as Door;
-            var openDoor = player && !player.driven && target == null ? player.LookedAtDoor(out _) : null;   // open doors close with E / click only
+            var openDoor = player && !player.driven && target == null ? player.LookedAtDoor(out _) : null;   // open doors close with a click only
             var inv0 = Inventory.Instance;   // an item / door, or a tray icon
             if (PlayerController.GazeLost && player && player.GazeActive) { target = null; pick = null; door = null; openDoor = null; }   // eyes lost: no reticle
             else if (target) Reticle.Draw(ax, k, true, player.Dwell01);
@@ -134,12 +138,12 @@ namespace LastLogin
                 GuiText.Shadowed(r, verb, st, new Color(1f, 0.85f, 0.62f), new Color(0, 0, 0, 0.7f));
                 var nm = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(18 * k) };
                 string what = pick ? pick.displayName : usable ? usable.label : door.label;
-                GUI.Label(new Rect(r.x, r.yMax, r.width, 26 * k), what, nm);   // no key names for the visitor (T06; E is in the help box)
+                GUI.Label(new Rect(r.x, r.yMax, r.width, 26 * k), what, nm);   // no key names for the visitor (T06)
             }
             else if (openDoor && (tour && tour.Running ? helpDuringTour : help))   // a key hint: the developer's, with the help box
             {
                 var st = new GUIStyle(small) { alignment = TextAnchor.UpperCenter };
-                GUI.Label(new Rect(ax.x - 150, ax.y + R + 4 * k, 300, 24), "E  close", st);
+                GUI.Label(new Rect(ax.x - 150, ax.y + R + 4 * k, 300, 24), "Click  close", st);
             }
             // room title, fades after a few seconds
             float a = Mathf.Clamp01(1f - (Time.time - roomT - 3f) / 1.5f);
@@ -149,27 +153,25 @@ namespace LastLogin
                 GUI.Label(new Rect(0, 40, w, 50), shown, big);
                 GUI.color = Color.white;
             }
-            if (tour && tour.Running ? helpDuringTour : help)   // the guided walk starts clean; H shows it
+            if (tour && tour.Running ? helpDuringTour : help)   // the guided walk starts clean; F1 shows it
             {
-                string t = "<b>THE LAST LOGIN — Sato house</b>\n" +
-                           (player && player.gazeMode ? "Gaze: rest near an edge to turn   Esc / P menu\nG mouse look\n"
-                                                      : "Click: capture mouse   Esc / P menu\nG gaze look\n") +
-                           TobiiGaze.Describe() + "   Shift+G tracker / mouse\n" +
-                           "V gaze check (Esc cancels)   Shift+V undo it\n" +
-                           DisplayProfile.Describe() + "\n" +
-                           "WASD move   Shift hurry   C crouch\n" +
-                           "E / click: doors, pick up   Look 2 s: open, pick up\nLook at the bottom left: the tray\n" +
-                           "Tab skip the guided walk\n" +
-                           $"K lights ({(lights && lights.lightsOn ? "on" : "off")})   N {(lights && lights.day ? "day" : "dusk, rain")}   F flashlight\n" +
-                           (DevPause.Allowed ? "Space freeze   L skip to the laptop (dev)\nRight arrow: skip the task / on to the next\nShift+Right: fast forward (again: stop)\n" : "") +"O coords   Y copy   T go to copied   F12 shot\n" +
-                           "H hide this\n";
-                if (DevPause.Allowed)
-                {
-                    t += "\n<b>Jump to</b> (a fresh house, the chapter up to there)\n";
-                    for (int i = 0; i < SceneNames.Length; i++) t += $"{i + 1}  {SceneNames[i]}\n";
-                }
-                GUI.Box(new Rect(14, 14, 400, 20 + 19 * (DevPause.Allowed ? 19 + SceneNames.Length : 14)), GUIContent.none, box);
-                GUI.Label(new Rect(26, 22, 390, 620), t, small);
+                // the developer's keys (the pause menu's SHORTCUTS has them too: PauseMenu.ShortcutColumns)
+                string t = "<b>THE LAST LOGIN: developer</b>   F1 hide\n" +
+                           "Mouse look   F torch   Enter skip   Esc pause\n" +
+                           "Space freeze   Right arrow fast forward\n" +
+                           "Backspace back a chapter (again: the one before)\n" +
+                           "WASD walk   Shift run   C crouch   Tab free roam\n" +
+                           $"K lights ({(lights && lights.lightsOn ? "on" : "off")})   N {(lights && lights.day ? "day" : "dusk, rain")}\n" +
+                           "O coords   Y copy   T go to copied   F12 shot\n" +
+                           TobiiGaze.Describe() + "   F10 tracker / mouse\n" +
+                           "F3 gaze check (again: cancel)   F4 clear it\n" +
+                           "F5 / F6 calibration (title)   F7 overlay   F9 check\n" +
+                           DisplayProfile.Describe() + "   F8 next\n" +
+                           "\n<b>Chapters</b> (a fresh house, the chapter up to there)\n";
+                for (int i = 0; i < SceneNames.Length; i++) t += $"{i + 1}  {SceneNames[i]}\n";
+                int lines = t.Split('\n').Length;
+                GUI.Box(new Rect(14, 14, 420, 20 + 19 * lines), GUIContent.none, box);
+                GUI.Label(new Rect(26, 22, 410, 19 * lines + 20), t, small);
             }
         }
 

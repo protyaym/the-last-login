@@ -18,7 +18,7 @@ namespace LastLogin
     /// listener's volume and pause, so the house (rain, score) steps down under it through
     /// AudioListener.volume and comes back up as the street does; lifted `GainDb` with a peak limiter
     /// (CutsceneGain: the mixes sit at about -28 dBFS, the game's voices at -15).
-    /// Enter, Esc or a click skips (the operator's, as the logos; a visitor just watches): the picture
+    /// Enter skips (SkipKey; "Press Enter to skip" in the corner for a mouse guest and the developer): the picture
     /// and its sound go down to black over `SkipFade`. Off for tests (`Skip`), `-tourCapture`,
     /// `-noCutscenes`, and when the clip won't prepare (the game goes on as without it).
     public class Cutscene : MonoBehaviour
@@ -196,10 +196,7 @@ namespace LastLogin
         void Update()
         {
             if (!playing || Stage != "playing" || vp.time < 0.4) return;   // (not the press that started it)
-            var kb = Keyboard.current; var ms = Mouse.current;
-            bool pressed = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                           || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey;
-            if (pressed) skip = true;
+            if (SkipKey.Take()) skip = true;   // Enter only (user, 2026-12-03; Esc and a click were skips too)
         }
 
         void OnGUI()
@@ -216,7 +213,20 @@ namespace LastLogin
                 GUI.DrawTexture(full, rt, ScaleMode.ScaleToFit, false);
             }
             GUI.color = was;
+            // "Press Enter to skip" (user, 2026-12-03: "while cutscene will be playing it will be written
+            // in small"), bottom right, for a mouse guest and the developer (DevPause.SeesKeys); gone with a skip
+            if (Stage == "playing" && !skip && DevPause.SeesKeys)
+            {
+                float k = Screen.height / 1080f;
+                hintStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, fontStyle = FontStyle.Italic };
+                hintStyle.fontSize = Mathf.RoundToInt(22 * k);
+                GuiText.Shadowed(new Rect(0, 0, Screen.width - 32 * k, Screen.height - 26 * k), SkipHint, hintStyle,
+                    new Color(0.93f, 0.89f, 0.8f, 0.7f), new Color(0, 0, 0, 0.7f));
+            }
         }
+
+        public const string SkipHint = "Press Enter to skip";
+        GUIStyle hintStyle;
 
         void OnDestroy()
         {

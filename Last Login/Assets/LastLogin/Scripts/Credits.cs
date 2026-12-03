@@ -7,7 +7,7 @@ namespace LastLogin
     /// The credits (user, 2026-11-15: "after outro plays run a credit"): after the closing cutscene,
     /// on black, a slow roll from the bottom of the screen up; the last block stops in the middle,
     /// holds, and fades. Then GuidedTour's end goes on to the title. Silent. Drawn by IMGUI over
-    /// everything (as the cutscenes), the operator's Enter / Esc / click skips it (fading out).
+    /// everything (as the cutscenes), Enter skips it (fading out; SkipKey).
     public class Credits : MonoBehaviour
     {
         public static bool Playing => current && !current.done;
@@ -74,9 +74,7 @@ namespace LastLogin
         void Update()
         {
             if (done || skip) return;
-            var kb = Keyboard.current; var ms = Mouse.current;
-            if ((kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey) skip = true;   // (the operator; a visitor just watches)
+            if (SkipKey.Take()) skip = true;   // Enter only (user, 2026-12-03; Esc and a click were skips too)
         }
 
         void Styles()

@@ -54,6 +54,7 @@ namespace LastLogin
             var kb = Keyboard.current;
             if (kb == null) return;
             if (DevPause.Allowed && kb.oKey.wasPressedThisFrame) show = !show;
+            if (!DevPause.Allowed) return;   // Y, T and F12 are the developer's too (user, 2026-12-03)
             if (kb.yKey.wasPressedThisFrame) { GUIUtility.systemCopyBuffer = Pose(); Toast("Pose copied to clipboard"); }
             if (kb.tKey.wasPressedThisFrame) Paste();
             if (kb.f12Key.wasPressedThisFrame) Shot();

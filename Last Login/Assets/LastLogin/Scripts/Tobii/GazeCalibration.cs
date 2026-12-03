@@ -149,7 +149,7 @@ namespace LastLogin
             if (kb.f5Key.wasPressedThisFrame) StartCoroutine(Run(true));
         }
 
-        public static bool Dev() => Application.isEditor || Debug.isDebugBuild || Array.IndexOf(Environment.GetCommandLineArgs(), "-dev") >= 0;
+        public static bool Dev() => DevPause.Allowed;   // (the developer; not a guest: DevPause.Guest)
 
         // ------------------------------------------------------------------ the sequence
 

@@ -193,20 +193,19 @@ namespace LastLogin
             var kb = Keyboard.current; var ms = Mouse.current;
             if (kb == null || ms == null) return;
             if (DevPause.Paused) return;   // frozen: no look, walk or dwell
+            // the developer's F10: the eye tracker or the mouse (it was Shift+G)
+            if (kb.f10Key.wasPressedThisFrame && DevPause.Allowed) TobiiGaze.UseTracker = !TobiiGaze.UseTracker;
             if (Inventory.Open) { Hovered = null; dwell = 0; pointerSet = false; return; }   // the item viewer has the mouse and the keys
 
-            if (kb.gKey.wasPressedThisFrame && kb.shiftKey.isPressed) TobiiGaze.UseTracker = !TobiiGaze.UseTracker;   // the eye tracker or the mouse
-            else if (kb.gKey.wasPressedThisFrame)
-            {
-                gazeMode = !gazeMode;
-                Cursor.lockState = gazeMode ? CursorLockMode.None : CursorLockMode.Locked;
-                Cursor.visible = false;
-            }
+            // (G, mouse-look, is gone -- user, 2026-12-03: the pointer stands in for the eyes, always;
+            // E is gone too: a click still uses what she looks at)
             bool click = ms.leftButton.wasPressedThisFrame;
             if (click && Inventory.PointerOverTray) { }   // an inventory icon
             else if (click && !gazeMode && Cursor.lockState != CursorLockMode.Locked && !driven) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            else if (click || kb.eKey.wasPressedThisFrame) Interact();
+            else if (click) Interact();
             if (kb.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; Cursor.visible = !gazeMode; }
+            // walking, running and crouching are the developer's (user, 2026-12-03): a guest looks
+            bool dev = DevPause.Allowed;
 
             if (driven) { UpdatePointer(Time.deltaTime); TickDwell(LookedAtTarget(), Time.deltaTime); return; }   // the tour moves and frames; aim + dwell here
 
@@ -214,7 +213,7 @@ namespace LastLogin
             Yaw += pan.x;
             pitch = Mathf.Clamp(pitch - pan.y, -85f, 85f);
 
-            crouch = kb.cKey.isPressed || kb.leftCtrlKey.isPressed;
+            crouch = dev && kb.cKey.isPressed;   // (Ctrl too, once)
             float targetH = crouch ? crouchHeight : standHeight;
             if (!crouch && cc.height < standHeight - 0.01f)
             {
@@ -225,7 +224,7 @@ namespace LastLogin
             cc.height = Mathf.MoveTowards(cc.height, targetH, Time.deltaTime * 2.5f);
             cc.center = Vector3.up * (cc.height * 0.5f);
 
-            Vector3 input = new Vector3((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0), 0, (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
+            Vector3 input = !dev ? Vector3.zero : new Vector3((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0), 0, (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
             input = Vector3.ClampMagnitude(input, 1f);
             // sitting (at Ren's computer): the first move stands her up, then she walks
             if (seated > 0f)
@@ -233,7 +232,7 @@ namespace LastLogin
                 if (input.sqrMagnitude > 0.01f) seated = Mathf.MoveTowards(seated, 0f, Time.deltaTime / 0.9f);
                 if (seated > 0.05f) input = Vector3.zero; else seated = 0f;
             }
-            float speed = crouch ? walk * 0.5f : (kb.leftShiftKey.isPressed ? run : walk);
+            float speed = crouch ? walk * 0.5f : (dev && kb.leftShiftKey.isPressed ? run : walk);
             Vector3 move = transform.TransformDirection(input) * speed;
             if (cc.isGrounded && vy < 0) vy = -4f;   // hug slopes and stairs going down
             vy += Physics.gravity.y * Time.deltaTime;

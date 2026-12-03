@@ -15,11 +15,23 @@ namespace LastLogin
         static float scale = 1f;
         static bool? allowed;
 
-        public static bool Allowed => allowed ??= Application.isEditor || Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dev") >= 0;
+        /// The developer: the editor, a development build or a build started with -dev -- unless the
+        /// game is played as a guest (`Guest`).
+        public static bool Allowed => !Guest && (allowed ??= Application.isEditor || Debug.isDebugBuild || HasArg("-dev"));
 
-        /// The developer's → this frame (with or without Shift): on the logos, the title, the cutscenes
-        /// and the credits it's the operator's Enter; in the walk GuidedTour.DevSkipKeys has it.
-        public static bool NextKey => Allowed && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rightArrowKey.wasPressedThisFrame;
+        /// Played as a guest where the developer's keys would work (user, 2026-12-03: three kinds of
+        /// player -- a guest with the eye tracker, a guest with the mouse, the developer): the menu
+        /// The Last Login > Play as Guest in the editor (EditorPrefs `GuestPref`), -guest in a build.
+        public static bool Guest;
+        public const string GuestPref = "LastLogin.PlayAsGuest";
+
+        /// A guest playing with the mouse (no eye tracker running): the mouse pointer stands in for the eyes.
+        public static bool MouseGuest => !Allowed && !TobiiGaze.Active;
+        /// The keys are shown -- the pause menu's SHORTCUTS, "Press Enter to skip": a mouse guest and the
+        /// developer; a guest with the eye tracker needs none.
+        public static bool SeesKeys => Allowed || !TobiiGaze.Active;
+
+        static bool HasArg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
 
         public static void Toggle()
         {
@@ -62,11 +74,43 @@ namespace LastLogin
         static void Init()
         {
             Paused = false; ByMenu = false; allowed = null;
+#if UNITY_EDITOR
+            Guest = UnityEditor.EditorPrefs.GetBool(GuestPref, false);
+#else
+            Guest = HasArg("-guest");
+#endif
             Time.timeScale = 1f;   // (no domain reload: a fast forward left running mustn't carry over)
             SceneManager.sceneLoaded -= OnLoaded;
             SceneManager.sceneLoaded += OnLoaded;
         }
 
         static void OnLoaded(Scene s, LoadSceneMode m) => Resume();
+    }
+
+    /// Enter, the one key that skips (user, 2026-12-03: "Enter will be used to skip everything"): the
+    /// logos, the title's START, a cutscene, a task (done as the auto-solve does it), an item on
+    /// screen, the credits. One press does one of them: the first to `Take` it has it. Nothing at
+    /// "Where now?" (a choice, not a skip), in the pause menu or on the end screen.
+    public static class SkipKey
+    {
+        static int taken = -1;
+
+        /// Enter (or the keypad's) went down this frame.
+        public static bool Down
+        {
+            get
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                return kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
+            }
+        }
+
+        /// Enter this frame, not yet taken and no menu up: it's yours now.
+        public static bool Take()
+        {
+            if (!Down || taken == Time.frameCount || PauseMenu.Showing) return false;
+            taken = Time.frameCount;
+            return true;
+        }
     }
 }

@@ -807,17 +807,12 @@ namespace LastLogin
                 return;
             }
             var kb = Keyboard.current; var ms = Mouse.current;
-            if (choosing && Time.frameCount != openedFrame && kb != null)
-            {
-                // the developer's keys: 1 / 2 (Enter and Esc mean nothing here: neither is a way)
-                if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) { Choose(0); return; }
-                if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) { Choose(1); return; }
-            }
-            else if (Open && Time.frameCount != openedFrame && kb != null)
-            {
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) { Primary(); return; }   // (Space is the developer's pause)
-                if (kb.backspaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame) { if (puzzle || cabling || photoItem != null || (fromWorld && viewing.canPutBack)) PutBack(); else Primary(); return; }
-            }
+            // the choice ("Where now?") answers the gaze or a click only: no keys (1 / 2 were the
+            // developer's and are the chapters now -- user, 2026-12-03); Enter is no way either.
+            // An item up: Enter puts it away (SkipKey) -- but while a task is up the tour has Enter
+            // and does the task, the item or puzzle open for it with it (GuidedTour.SkipTask).
+            // (Esc is the pause menu's, Backspace the developer's chapter back; E is gone.)
+            if (!choosing && Open && Time.frameCount != openedFrame && kb != null && !GuidedTour.TaskUp && SkipKey.Take()) { Primary(); return; }
             Animate();
             // (AutoPutBack) its time in the viewer is up: back where it was found
             if (autoLeft > 0f && (viewing != null || photoItem != null) && (autoLeft -= Time.unscaledDeltaTime) <= 0f)

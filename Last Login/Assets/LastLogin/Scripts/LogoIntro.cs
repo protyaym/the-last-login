@@ -16,7 +16,7 @@ namespace LastLogin
     /// held back until the title is up.
     /// The videos are 4:3 (the booth's 1024 x 768 CRT): on a 16:9 screen they stand in the middle
     /// with black either side. Silent; the set coming on is the SFX library's switch and a faint glitch.
-    /// Enter, Esc or a click skips to the next (the operator's; a visitor just watches).
+    /// Enter skips to the next (SkipKey; Esc and a click did too, till 2026-12-03).
     /// Built by StartScreen over its title; not with `Skip` (tests) or when there's no reel.
     public class LogoIntro : MonoBehaviour
     {
@@ -408,10 +408,7 @@ namespace LastLogin
                 return;
             }
             if (!playing || Stage == "title") return;
-            var kb = Keyboard.current; var ms = Mouse.current;
-            bool pressed = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                           || (ms != null && ms.leftButton.wasPressedThisFrame) || DevPause.NextKey;
-            if (pressed) skip = true;
+            if (SkipKey.Take()) skip = true;   // Enter only (user, 2026-12-03; Esc and a click were skips too)
         }
 
         /// To the next logo (or the title) now, as Enter does.

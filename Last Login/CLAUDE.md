@@ -144,8 +144,63 @@ in black on its own, so the game adds no fades round them.
   chapter waiting; skipped -> the street, sound back; L -> the end -> the closing; skipped -> the title)
   -> `Snapshots/ui_cutscene_opening|closing.png`.
 
+## Three players, one key per action (user, 2026-12-03) -- override the key notes below
+
+After the exhibition the game is shown to a recruiter or faculty member on a laptop, with the
+mouse (no tracker). The game stays eye-first: "I dont want ease in mouse playing. I want to show how
+we have considered primary eye tracker to be the game mode." No gameplay change beyond the keys.
+- **Who is playing** (`DevPause`): the **developer** = `DevPause.Allowed` (editor, Development Build,
+  `-dev`) unless `DevPause.Guest`; a **mouse guest** = not the developer, no tracker running
+  (`DevPause.MouseGuest`); a **tracker guest** = not the developer, `TobiiGaze.Active`. `SeesKeys`
+  (developer or no tracker) shows SHORTCUTS and the skip hint. Guest mode: editor menu **The Last
+  Login > Play as Guest** (`Editor/PlayAsGuest.cs`, EditorPrefs `DevPause.GuestPref`, read in
+  `DevPause.Init`, applied at once when ticked in play), `-guest` in a build. Tests' [SetUp] sets
+  `Guest` false. `GazeCalibration.Dev()` is `DevPause.Allowed`.
+- **Guest keys** (everyone): move the mouse = look (the pointer is the eyes; G and mouse-look are
+  gone, `gazeMode` stays true); **F** torch; **Enter** skips; **Esc** pause (also over the item
+  viewer now). A click still uses what she looks at (E is gone). WASD / Shift / C are the developer's
+  (`PlayerController`, `GuidedTour.Leash`): a guest only looks.
+- **Enter** (`SkipKey.Take()` in DevPause.cs; one consumer per press, none while `PauseMenu.Showing`):
+  logos, title START, a cutscene, a task (`GuidedTour.SkipTask` -> AutoSolve, its viewer or puzzle
+  with it; the viewer leaves Enter to the tour while `GuidedTour.TaskUp`), an item in the viewer
+  (Primary: put away), the credits. Nothing at "Where now?" (gaze or click only; 1 / 2 are gone),
+  in the pause menu, on the end screen. Esc and clicks no longer skip logos, cutscenes or credits;
+  Esc / Backspace no longer put an item back. `DevPause.NextKey` is gone.
+- **"Press Enter to skip"**: bottom right on cutscenes only (`Cutscene.OnGUI`, `Cutscene.SkipHint`),
+  for `SeesKeys`; gone once skipping.
+- **Developer keys**: 1-7 chapters (SimHUD; `SimHUD.SceneNames`); **Backspace** back to the start of
+  the chapter she's in (`GuidedTour.Back`, `Chapter` set as the walk reaches each), again within 3 s
+  the chapter before (`Before`: Ren's door's is the basement on Route B, else the hall; the route
+  kept in `backRoute`); **→** fast forward on / off (was Shift+→; → no longer skips a task); Space
+  freeze; WASD / Shift run / C crouch (Ctrl gone); Tab free roam; K lights; N day; O coords; Y / T
+  pose; **F1** help (H gone); F12 shot; **F3** gaze check, again cancels (was V, Esc); **F4** clear
+  the correction (was Shift+V); F5 / F6 calibration; F7 overlay; F8 display (now developer only);
+  F9 check; **F10** tracker / mouse (was Shift+G). Editor: F11, Ctrl+P. L (= 6), P and H are gone.
+  `Editor/DevKeysCheck.cs` now presses Enter, and → on a walk between tasks.
+- **Pause menu**: RESUME, SETTINGS, SHORTCUTS (`SeesKeys` only; the rest close up), ABOUT, RESTART,
+  EXIT (at once, `ExitGame`), 108 apart from y 170, "Paused" at 330. **Re-arm**: a page change
+  (and the end screen) disarms the button under the pointer until it leaves it -- a rest on
+  Settings' BACK used to run on into RESTART. Show() puts the pointer at 0.06 of the height. Esc on
+  a page: back to the menu. Fire numbers: 0 resume, 1 settings, 2 restart, 3 settings' back,
+  4 / 5 volume, 6 / 7 end, 8 shortcuts, 9 its back, 10 about, 11 its back, 12 exit.
+- **SHORTCUTS page** (`PauseMenu.ShortcutColumns(dev, editor)`): a guest -- one column, the four keys;
+  the developer -- [0] playing, chapters, Backspace, editor; [1] developer, eye tracker & display.
+  Keep it, SimHUD's F1 box and the scripts' Keyboard reads in step.
+- **ABOUT** (`AboutPage.cs`, shared): the lettering, the story, DESIGNED BY, the course, the
+  supervisor, the exhibition -- the user's words -- plus, with no tracker running, "No eye tracker
+  here: the mouse pointer stands in for your eyes." On the title: ABOUT under START (108 below; the
+  hint "rest your eyes on one" under both), its page on black over the logo, BACK or Esc to the
+  title. In the pause menu: ABOUT, BACK. BACK at y -470 on both.
+- Tests: `PauseMenuShowsTheShortcuts` (pages, one key per action, the re-arm), `PauseMenuAboutAndTheGuest`,
+  `BackspaceGoesBackByChapter`, `TitleAboutAndBack`.
+
 ## Exhibition-day fixes, evening (user, 2026-11-14) -- override the notes below
 
+- **Undone 2026-12-03: the basement and Dad's note are back** (user: "after Chiro enters the house and
+  sees the photo of her and Ren, then picks up Dad's note, then she will have the 2 options"):
+  `GuidedTour.BasementChoice` true -- the note lies on the hall table again and reading it asks
+  "Where now?" (REN'S ROOM / BASEMENT), as in "The route is chosen in the hall" below. The title
+  stays START alone (`StartScreen.RouteOnTitle` false). The note below is how it was.
 - **No basement, no Dad's note**: `GuidedTour.BasementChoice` false -- the note (`Secret_DadNote`) is
   switched off at runtime (`FindTwoRoutes`; the scene still builds it), nothing asks "Where now?", the
   walk always goes up to Ren's room (`Choose` -> Route A, "no basement choice"). Route B's code stays,
@@ -656,6 +711,9 @@ play inside the game, after START and at the very end: see "The opening and clos
   `TheVisitEndsInBlackAndReturnsToTheTitle`. (A walk-away reset is not built yet.)
 - **Pause menu: RESTART** in place of QUIT (`PauseMenu.Restart` -> `GuidedTour.Restart`: a fresh
   house and the title, no route, time running). Test `PauseMenuRestartsTheVisit`.
+- **Pause menu: SHORTCUTS, ABOUT, EXIT** (2026-12-03): see "Three players, one key per action" near
+  the top. The Shortcuts page's title is plain text (no `UiLabels/shortcuts.png` yet:
+  `Tools/ui_labels.py` needs the Mac's Hoefler Text).
 - **No key names on screen for the visitor** (T06, 2026-11-12): the target's line under the reticle
   is its name only (was "... (hold your look, or E)"); the open door's "E close" shows only with
   the help box (H); "PAUSED" (was "PAUSED (Space)"); the title's tracker note and the gaze check's

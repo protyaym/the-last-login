@@ -4,13 +4,13 @@ using UnityEngine.InputSystem;
 
 namespace LastLogin
 {
-    /// The gaze check (V): five dots, one at a time (centre, then the corners), the player looks
+    /// The gaze check (the developer's F3; it was V): five dots, one at a time (centre, then the corners), the player looks
     /// at each; where Tobii says the eyes were is compared with where the dot was, and a small
     /// per-axis correction (offset and scale, on Tobii's display fractions) is fitted and kept for
-    /// the player (TobiiGaze.SetCorrection, PlayerPrefs). Shift + V removes it. Tobii Experience's
+    /// the player (TobiiGaze.SetCorrection, PlayerPrefs). F4 removes it (it was Shift + V). Tobii Experience's
     /// own calibration stays the real one; this takes out what is left -- the tracker's mount and
     /// display setup, a person's own bias. The game is frozen meanwhile (DevPause's menu freeze)
-    /// and gets no gaze (TobiiGaze.Checking); Esc cancels. Added by TobiiGaze.Boot.
+    /// and gets no gaze (TobiiGaze.Checking); F3 again cancels. Added by TobiiGaze.Boot.
     [DefaultExecutionOrder(-850)]
     public class GazeCheck : MonoBehaviour
     {
@@ -39,16 +39,19 @@ namespace LastLogin
         {
             var kb = Keyboard.current;
             if (messageT > 0f) messageT -= Time.unscaledDeltaTime;
+            // the developer's F3 (start / cancel) and F4 (clear the correction); they were V, Esc and
+            // Shift+V (user, 2026-12-03: one key, one action -- Esc is the pause menu's)
+            bool f3 = kb != null && DevPause.Allowed && kb.f3Key.wasPressedThisFrame;
             if (!Running)
             {
-                if (kb == null || !kb.vKey.wasPressedThisFrame) return;
-                if (kb.shiftKey.isPressed) { TobiiGaze.ClearCorrection(); GazeCalibration.Fit = null; Say("Gaze correction removed."); return; }   // (and the eye calibration's fit)
+                if (kb != null && DevPause.Allowed && kb.f4Key.wasPressedThisFrame) { TobiiGaze.ClearCorrection(); GazeCalibration.Fit = null; Say("Gaze correction removed."); return; }   // (and the eye calibration's fit)
+                if (!f3) return;
                 if (Inventory.Open || PauseMenu.IsOpen || DevPause.Paused || PlayerController.GazeOverride.HasValue) return;
                 if (!TobiiGaze.Active) { Say("No eye tracker to check -- " + TobiiGaze.Describe()); return; }
                 Begin();
                 return;
             }
-            if ((kb != null && kb.escapeKey.wasPressedThisFrame) || !TobiiGaze.Active) { End(); Say("Gaze check cancelled."); return; }
+            if (f3 || !TobiiGaze.Active) { End(); Say("Gaze check cancelled."); return; }
 
             t += Time.unscaledDeltaTime;
             if (t > Settle && !TobiiGaze.Lost) samples.Add(TobiiGaze.RawNormalized);
@@ -98,7 +101,7 @@ namespace LastLogin
             if (GazeCalibration.Fit != null) { GazeCalibration.Fit = null; Debug.Log("[Tobii] gaze check: the eye calibration's fit dropped"); }
             Debug.Log($"[Tobii] gaze check: {measured.Count} dots; error uncorrected {raw:0} px, with the old correction {before:0} px, fitted {after:0} px; correction {now}");
             Say(after <= before
-                ? $"Gaze check: your gaze was off by {before:0} px on average; corrected to {after:0} px."   // (Shift+V undoes it: the help box)
+                ? $"Gaze check: your gaze was off by {before:0} px on average; corrected to {after:0} px."   // (F4 undoes it: the help box)
                 : $"Gaze check: off by {before:0} px on average; kept the correction you had.");
         }
 
